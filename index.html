@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>kiyota</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Departure+Mono&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Departure Mono', 'monospace'],
+            mono: ['Departure Mono', 'monospace'],
+          },
+          colors: {
+            matte: {
+              bg: '#0F1010',
+              surface: '#191A1A',
+              elevated: '#141515',
+              border: '#2A2C2C',
+              text: '#F3F4F4',
+              muted: '#8A8F8E',
+              accent: '#2b59c3',
+              accentSoft: '#8ab4f8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Departure Mono';
+      src: url('https://cdn.jsdelivr.net/npm/departure-mono@1.0.0/DepartureMono-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    html, body {
+      background-color: #0F1010;
+      color: #F3F4F4;
+      font-family: 'Departure Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      letter-spacing: -0.02em;
+    }
+
+    input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: #191A1A;
+      border: 1.5px solid #3A3D3D;
+      border-radius: 4px;
+      display: inline-grid;
+      place-content: center;
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    input[type="checkbox"]:hover:not(:disabled) {
+      border-color: #8ab4f8;
+      background-color: #202222;
+    }
+
+    input[type="checkbox"]:checked {
+      background-color: #2b59c3;
+      border-color: #2b59c3;
+    }
+
+    input[type="checkbox"]:checked::before {
+      content: "";
+      width: 0.55rem;
+      height: 0.55rem;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+      background-color: #F3F4F4;
+    }
+
+    input[type="checkbox"]:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0F1010;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #2A2C2C;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3D4040;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0F1010] text-[#F3F4F4] antialiased selection:bg-[#2b59c3]/35 selection:text-[#F3F4F4]">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header & View Switcher -->
+    <header class="sticky top-0 z-30 border-b border-[#2A2C2C] bg-[#0F1010]/95 backdrop-blur-sm">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-[#191A1A] border border-[#2A2C2C] flex items-center justify-center text-[#8ab4f8] shrink-0 select-none" aria-hidden="true">
+              <span class="font-mono text-base font-bold leading-none tracking-tight">K</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#F3F4F4]">kiyota</h1>
+                <span class="text-[11px] px-2 py-0.5 rounded-md bg-[#191A1A] border border-[#2A2C2C] text-[#8ab4f8]">
+                  JEE MAIN
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top-Level Views -->
+          <div class="inline-flex flex-wrap rounded-xl bg-[#191A1A] p-1 border border-[#2A2C2C]" role="tablist" aria-label="Primary Views">
+            <button
+              id="tab-selector"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              onclick="switchView('selector')"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-[#2b59c3] text-[#F3F4F4]"
+            >
+              Shift Selector
+            </button>
+            <button
+              id="tab-attempted"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              onclick="switchView('attempted')"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-[#8A8F8E] hover:text-[#F3F4F4] flex items-center gap-2 cursor-pointer"
+            >
+              <span>Attempted</span>
+              <span id="attempted-count-badge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-[#141515] text-[#F3F4F4] border border-[#2A2C2C]">
+                0
+              </span>
+            </button>
+            <button
+              id="tab-checklist"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              onclick="switchView('checklist')"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-[#8A8F8E] hover:text-[#F3F4F4] flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Checklist</span>
+              <span id="checklist-done-badge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-[#141515] text-[#8ab4f8] border border-[#2A2C2C]">
+                0/87
+              </span>
+            </button>
+            <button
+              id="tab-practice"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              onclick="switchView('practice')"
+              class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-[#8A8F8E] hover:text-[#F3F4F4] flex items-center gap-1.5 cursor-pointer"
+            >
+              <span>Practice</span>
+              <span id="practice-done-badge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-[#141515] text-[#8ab4f8] border border-[#2A2C2C]">
+                0
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Goal Summary Pill -->
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div id="header-goal-tracker" class="flex flex-wrap items-center gap-x-2.5 gap-y-1 bg-[#191A1A] border border-[#2A2C2C] rounded-xl px-3 py-1.5">
+            <span id="goal-avg-best-stat" class="text-[#F3F4F4]">Avg: — | Best: —</span>
+            <span class="text-[#2A2C2C]">|</span>
+            <span id="goal-target-set-stat" class="text-[#8ab4f8]">Target: 180</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Notification Banner -->
+    <div id="toast-container" class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-3 hidden" aria-live="polite">
+      <div id="toast-box" class="rounded-xl px-4 py-2.5 text-xs sm:text-sm border bg-[#191A1A] border-[#2A2C2C] text-[#F3F4F4] flex items-center justify-between gap-3">
+        <span id="toast-message"></span>
+        <button type="button" onclick="hideToast()" class="text-xs text-[#8A8F8E] hover:text-[#F3F4F4] px-2 py-0.5 rounded-lg cursor-pointer">
+          Dismiss
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+      <!-- ==================== VIEW 1: SHIFT SELECTOR ==================== -->
+      <section id="view-selector" class="space-y-5">
+        <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-4">
+              <label class="block text-xs uppercase tracking-wider text-[#8A8F8E] mb-1.5">
+                Exam Year
+              </label>
+              <div id="year-filter-group" class="grid grid-cols-4 gap-1 bg-[#141515] p-1 rounded-xl border border-[#2A2C2C]">
+                <button type="button" data-year="All" onclick="setYearFilter('All')" class="year-btn py-2 px-2 rounded-lg text-xs font-medium bg-[#2b59c3] text-[#F3F4F4] transition cursor-pointer">All</button>
+                <button type="button" data-year="2026" onclick="setYearFilter('2026')" class="year-btn py-2 px-2 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">2026</button>
+                <button type="button" data-year="2025" onclick="setYearFilter('2025')" class="year-btn py-2 px-2 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">2025</button>
+                <button type="button" data-year="2024" onclick="setYearFilter('2024')" class="year-btn py-2 px-2 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">2024</button>
+              </div>
+            </div>
+
+            <div class="md:col-span-4">
+              <label class="block text-xs uppercase tracking-wider text-[#8A8F8E] mb-1.5">
+                Difficulty Tier
+              </label>
+              <div id="diff-filter-group" class="grid grid-cols-4 gap-1 bg-[#141515] p-1 rounded-xl border border-[#2A2C2C]">
+                <button type="button" data-diff="All" onclick="setDiffFilter('All')" class="diff-btn py-2 px-2 rounded-lg text-xs font-medium bg-[#2b59c3] text-[#F3F4F4] transition cursor-pointer">All</button>
+                <button type="button" data-diff="Easy" onclick="setDiffFilter('Easy')" class="diff-btn py-2 px-2 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Easy</button>
+                <button type="button" data-diff="Moderate" onclick="setDiffFilter('Moderate')" class="diff-btn py-2 px-2 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Mod</button>
+                <button type="button" data-diff="Tough" onclick="setDiffFilter('Tough')" class="diff-btn py-2 px-2 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Tough</button>
+              </div>
+            </div>
+
+            <div class="md:col-span-4 flex items-center justify-end">
+              <button
+                type="button"
+                onclick="pickRandomShift()"
+                class="px-4 py-2.5 rounded-xl bg-[#2b59c3] hover:bg-[#3468df] text-[#F3F4F4] text-xs sm:text-sm font-semibold transition cursor-pointer"
+              >
+                ↻ Draw Shift
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3.5 border-t border-[#2A2C2C] grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-center">
+            <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <label for="selector-target-select" class="text-xs text-[#8A8F8E]">Target Marks (120–250)</label>
+              <select
+                id="selector-target-select"
+                onchange="setChecklistTargetMarks(this.value)"
+                class="bg-[#191A1A] border border-[#2A2C2C] text-[#F3F4F4] text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#2b59c3] cursor-pointer"
+              ></select>
+            </div>
+
+            <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3">
+              <label for="selector-buffer-select" class="text-xs text-[#8A8F8E]">Safety Buffer (0–50)</label>
+              <select
+                id="selector-buffer-select"
+                onchange="setChecklistBufferMarks(this.value)"
+                class="bg-[#191A1A] border border-[#2A2C2C] text-[#F3F4F4] text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-[#2b59c3] cursor-pointer"
+              ></select>
+            </div>
+
+            <div id="selector-effective-target-box" class="bg-[#141515] border border-[#2A2C2C] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs">
+              <span class="text-[#8A8F8E]">Effective Benchmark</span>
+              <span id="selector-effective-target-val" class="font-bold text-[#8ab4f8]">180 / 300</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Shift Card Container -->
+        <div id="active-shift-container"></div>
+
+        <!-- Filtered Shifts Grid -->
+        <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-[#F3F4F4]">Matching Shifts</h3>
+            <span id="filtered-list-summary" class="text-xs text-[#8A8F8E]">Showing 0 of 21 shifts</span>
+          </div>
+          <div id="filtered-shifts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: ATTEMPTED ==================== -->
+      <section id="view-attempted" class="hidden space-y-5">
+        <div id="attempted-stats-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+        <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+              <select
+                id="manual-shift-select"
+                class="bg-[#141515] border border-[#2A2C2C] text-[#F3F4F4] text-xs sm:text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#2b59c3]"
+              ></select>
+              <input
+                id="manual-score-input"
+                type="number"
+                min="-75"
+                max="300"
+                placeholder="Score / 300"
+                class="w-full sm:w-36 bg-[#141515] border border-[#2A2C2C] text-[#F3F4F4] placeholder-[#8A8F8E] text-xs sm:text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#2b59c3]"
+              />
+              <button
+                type="button"
+                onclick="manualMarkDone()"
+                class="px-4 py-2.5 rounded-xl bg-[#2b59c3] hover:bg-[#3468df] text-[#F3F4F4] text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap"
+              >
+                + Log Shift
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onclick="confirmResetAll()"
+              class="px-3.5 py-2 rounded-xl bg-[#141515] hover:bg-[#222424] text-rose-300 border border-[#2A2C2C] text-xs font-medium transition cursor-pointer self-start lg:self-auto"
+            >
+              Reset Attempted
+            </button>
+          </div>
+
+          <div id="reset-confirm-banner" class="hidden bg-rose-950/30 border border-rose-500/40 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span class="text-rose-200">Clear all logged attempts and scores? This cannot be undone.</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="cancelResetAll()" class="px-3 py-1.5 rounded-lg bg-[#141515] text-[#F3F4F4] border border-[#2A2C2C] cursor-pointer">Cancel</button>
+              <button type="button" onclick="executeResetAll()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold cursor-pointer">Yes, Clear All</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[#2A2C2C] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <input
+              type="text"
+              oninput="setAttemptedSearch(this.value)"
+              placeholder="Search attempted shifts or notes..."
+              class="w-full sm:w-72 bg-[#141515] border border-[#2A2C2C] text-[#F3F4F4] placeholder-[#8A8F8E] text-xs sm:text-sm rounded-xl px-3.5 py-2 focus:outline-none focus:border-[#2b59c3]"
+            />
+
+            <div class="inline-flex rounded-xl bg-[#141515] p-1 border border-[#2A2C2C] self-start">
+              <button type="button" data-goalfilter="all" onclick="setAttemptedGoalFilter('all')" class="goal-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[#2b59c3] text-[#F3F4F4] transition cursor-pointer">All</button>
+              <button type="button" data-goalfilter="hit" onclick="setAttemptedGoalFilter('hit')" class="goal-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Goal Hit</button>
+              <button type="button" data-goalfilter="below" onclick="setAttemptedGoalFilter('below')" class="goal-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Below Goal</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="attempted-shifts-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== VIEW 3: SYLLABUS CHECKLIST ==================== -->
+      <section id="view-checklist" class="hidden space-y-5">
+        <div id="checklist-summary-card" class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-5 space-y-4"></div>
+
+        <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex flex-wrap rounded-xl bg-[#141515] p-1 border border-[#2A2C2C]">
+              <button type="button" data-clsub="All" onclick="setChecklistSubjectFilter('All')" class="cl-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">All</button>
+              <button type="button" data-clsub="Chemistry" onclick="setChecklistSubjectFilter('Chemistry')" class="cl-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#2b59c3] text-[#F3F4F4] transition cursor-pointer">Chemistry</button>
+              <button type="button" data-clsub="Physics" onclick="setChecklistSubjectFilter('Physics')" class="cl-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Physics</button>
+              <button type="button" data-clsub="Maths" onclick="setChecklistSubjectFilter('Maths')" class="cl-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Maths</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <label class="flex items-center gap-2 cursor-pointer select-none text-[#F3F4F4]">
+                <input type="checkbox" onchange="toggleOnlyDoingChecklist(this.checked)" class="w-4 h-4 rounded cursor-pointer" />
+                <span>Show Doing only</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer select-none text-[#F3F4F4]">
+                <input type="checkbox" onchange="toggleHideSkippedChecklist(this.checked)" class="w-4 h-4 rounded cursor-pointer" />
+                <span>Hide Don't Do</span>
+              </label>
+              <button
+                type="button"
+                onclick="confirmResetChecklist()"
+                class="px-3 py-1.5 rounded-xl bg-[#141515] hover:bg-[#222424] text-rose-300 border border-[#2A2C2C] text-xs cursor-pointer"
+              >
+                Reset Checklist
+              </button>
+            </div>
+          </div>
+
+          <div id="checklist-reset-confirm-banner" class="hidden bg-rose-950/30 border border-rose-500/40 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <span class="text-rose-200">Reset all chapter statuses (Doing, Done, Don't Do)?</span>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="cancelResetChecklist()" class="px-3 py-1.5 rounded-lg bg-[#141515] text-[#F3F4F4] border border-[#2A2C2C] cursor-pointer">Cancel</button>
+              <button type="button" onclick="executeResetChecklist()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold cursor-pointer">Yes, Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="checklist-groups-container" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== VIEW 4: SUBJECT PRACTICE (2026-2022) ==================== -->
+      <section id="view-practice" class="hidden space-y-5">
+        <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-[#F3F4F4]">Subject Practice (2022–2026)</h2>
+              <p class="text-xs text-[#8A8F8E]">Pick a subject, draw a shift from 2026–2022, and mark it done.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 md:flex-1">
+              <select
+                aria-label="Practice Year Filter"
+                onchange="setPracticeYearFilter(this.value)"
+                class="bg-[#141515] border border-[#2A2C2C] text-[#F3F4F4] text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-[#2b59c3] cursor-pointer"
+              >
+                <option value="All">All Years (2022–2026)</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+              </select>
+
+              <button
+                type="button"
+                onclick="togglePastPracticePanel()"
+                class="px-3.5 py-2 rounded-xl bg-[#141515] hover:bg-[#222424] text-[#F3F4F4] border border-[#2A2C2C] text-xs sm:text-sm font-medium transition cursor-pointer flex items-center gap-1.5"
+              >
+                <span>Practiced</span>
+                <span id="practice-past-count" class="px-1.5 py-0.5 text-[11px] rounded-md bg-[#191A1A] text-[#8ab4f8] border border-[#2A2C2C]">0</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="drawNextPracticeShift()"
+                class="px-4 py-2 rounded-xl bg-[#2b59c3] hover:bg-[#3468df] text-[#F3F4F4] text-xs sm:text-sm font-semibold transition cursor-pointer"
+              >
+                ↻ Draw Shift
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[#2A2C2C] flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex rounded-xl bg-[#141515] p-1 border border-[#2A2C2C]">
+              <button type="button" data-pracsub="Physics" onclick="setPracticeSubject('Physics')" class="prac-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#2b59c3] text-[#F3F4F4] transition cursor-pointer">Physics</button>
+              <button type="button" data-pracsub="Chemistry" onclick="setPracticeSubject('Chemistry')" class="prac-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Chemistry</button>
+              <button type="button" data-pracsub="Maths" onclick="setPracticeSubject('Maths')" class="prac-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Maths</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="inline-flex rounded-xl bg-[#141515] p-1 border border-[#2A2C2C]">
+                <button type="button" data-pracdiff="All" onclick="setPracticeDiffFilter('All')" class="prac-diff-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-[#2b59c3] text-[#F3F4F4] transition cursor-pointer">All</button>
+                <button type="button" data-pracdiff="Easy" onclick="setPracticeDiffFilter('Easy')" class="prac-diff-btn px-2.5 py-1 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Easy</button>
+                <button type="button" data-pracdiff="Moderate" onclick="setPracticeDiffFilter('Moderate')" class="prac-diff-btn px-2.5 py-1 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Mod</button>
+                <button type="button" data-pracdiff="Tough" onclick="setPracticeDiffFilter('Tough')" class="prac-diff-btn px-2.5 py-1 rounded-lg text-xs font-medium text-[#8A8F8E] hover:text-[#F3F4F4] transition cursor-pointer">Tough</button>
+              </div>
+              <span id="practice-subject-progress" class="text-xs text-[#8A8F8E]">0 / 103 Physics done</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Practiced Shifts Panel -->
+        <div id="practice-past-panel" class="hidden bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-[#F3F4F4]">Practiced</h3>
+              <p class="text-xs text-[#8A8F8E]">Subject practice shifts you marked as done.</p>
+            </div>
+            <button
+              type="button"
+              onclick="togglePastPracticePanel(false)"
+              class="px-3 py-1.5 rounded-xl bg-[#141515] hover:bg-[#222424] text-[#8A8F8E] hover:text-[#F3F4F4] border border-[#2A2C2C] text-xs cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+          <div id="practice-past-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Active Practice Shift Card -->
+        <div id="practice-active-card" class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="practice-shift-year-badge" class="text-xs px-2.5 py-0.5 rounded-md bg-[#141515] border border-[#2A2C2C] text-[#8A8F8E]">2026</span>
+                <span id="practice-shift-subject-badge" class="text-xs px-2.5 py-0.5 rounded-md bg-[#2b59c3]/20 border border-[#2b59c3]/40 text-[#8ab4f8]">Physics</span>
+                <span id="practice-shift-diff-badge" class="text-xs px-2.5 py-0.5 rounded-md border bg-amber-500/10 text-amber-300 border-amber-500/30">Moderate</span>
+                <span id="practice-shift-done-badge" class="hidden text-xs px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">✓ Done</span>
+              </div>
+              <h3 id="practice-shift-title" class="text-lg sm:text-2xl font-bold text-[#F3F4F4]">8 April 2026 Evening Slot</h3>
+            </div>
+
+            <button
+              id="practice-mark-done-btn"
+              type="button"
+              onclick="toggleCurrentPracticeDone()"
+              class="px-4 py-2.5 rounded-xl bg-[#2b59c3] hover:bg-[#3468df] text-[#F3F4F4] font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0"
+            >
+              Mark as Done
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl p-4">
+              <div class="text-xs uppercase text-[#8A8F8E]">99 %ILE CUTOFF</div>
+              <div id="practice-stat-99" class="text-2xl font-bold text-[#8ab4f8] mt-1">67</div>
+              <div class="text-xs text-[#8A8F8E] mt-1">Subject 99 benchmark</div>
+            </div>
+
+            <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl p-4">
+              <div class="text-xs uppercase text-[#8A8F8E]">GENERAL CUTOFF PERCENTILE</div>
+              <div id="practice-stat-cutoff-pct" class="text-2xl font-bold text-[#F3F4F4] mt-1">93.41 %ile</div>
+              <div id="practice-stat-cutoff-marks" class="text-xs text-[#8A8F8E] mt-1">Cutoff marks: 39</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chronological Shifts List (2026–2022) -->
+        <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-[#F3F4F4]">2026–2022 Shifts (In Order)</h3>
+              <p class="text-xs text-[#8A8F8E]">Ordered chronologically from 2026 to 2022.</p>
+            </div>
+            <span id="practice-pool-count" class="text-xs text-[#8A8F8E]">0 shifts</span>
+          </div>
+          <div id="practice-ordered-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mark Done / Edit Modal -->
+    <div
+      id="mark-done-modal"
+      class="fixed inset-0 z-50 hidden bg-[#0F1010]/85 flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-shift-title"
+    >
+      <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-[#8ab4f8]">Log Attempt &amp; Score</span>
+            <h3 id="modal-shift-title" class="text-lg font-bold text-[#F3F4F4] mt-0.5">Mark Shift Done</h3>
+            <p id="modal-shift-subtitle" class="text-xs text-[#8A8F8E] mt-0.5"></p>
+          </div>
+          <button
+            type="button"
+            onclick="closeMarkDoneModal()"
+            class="px-2.5 py-1 rounded-lg bg-[#141515] hover:bg-[#222424] text-[#F3F4F4] border border-[#2A2C2C] text-xs cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="modal-score-input" class="text-xs text-[#F3F4F4]">
+                Score out of 300 (optional)
+              </label>
+              <span id="modal-goal-delta" class="text-xs text-[#8A8F8E]">Delta: —</span>
+            </div>
+            <input
+              id="modal-score-input"
+              type="number"
+              min="-75"
+              max="300"
+              oninput="updateModalGoalDelta()"
+              placeholder="e.g., 184 or 168"
+              class="w-full bg-[#141515] border border-[#2A2C2C] text-[#F3F4F4] placeholder-[#8A8F8E] text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#2b59c3]"
+            />
+          </div>
+
+          <div>
+            <label for="modal-note-input" class="block text-xs text-[#F3F4F4] mb-1.5">
+              Attempt Notes (optional)
+            </label>
+            <textarea
+              id="modal-note-input"
+              rows="3"
+              placeholder="e.g., Strong Physics accuracy, need faster calculus integration..."
+              class="w-full bg-[#141515] border border-[#2A2C2C] text-[#F3F4F4] placeholder-[#8A8F8E] text-xs sm:text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#2b59c3]"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#2A2C2C]">
+          <div id="modal-undo-slot"></div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onclick="closeMarkDoneModal()"
+              class="px-4 py-2 rounded-xl bg-[#141515] hover:bg-[#222424] text-[#F3F4F4] text-xs sm:text-sm border border-[#2A2C2C] transition cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onclick="saveMarkDoneModal()"
+              class="px-5 py-2 rounded-xl bg-[#2b59c3] hover:bg-[#3468df] text-[#F3F4F4] font-semibold text-xs sm:text-sm transition cursor-pointer"
+            >
+              Save Done
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#2A2C2C] py-4 px-4 text-center text-xs text-[#8A8F8E]">
+      <span>kiyota</span> · Persisted locally in <span class="text-[#8ab4f8]">localStorage</span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATASETS (2024-2026 Shifts, Checklist, 2022-2026 Practice, General Cutoff)
+    // =========================================================================
+    const SHIFTS_DATA = [
+      { id: '2024-01-27-s1', year: 2024, dateLabel: '27 Jan 2024 Shift 1', tag: 'Warm-up', difficulty: 'Easy', cutoff99: 236, cutoff90: 140, sessionAvgLabel: 'Jan avg.', sessionAvg: 190, subj99: { p: 87, c: 85, m: 77 }, hardQs: '8/90', criticalConcepts: 36 },
+      { id: '2024-04-06-s1', year: 2024, dateLabel: '6 Apr 2024 Shift 1', tag: 'Chemistry trap', difficulty: 'Easy', cutoff99: 213, cutoff90: 127, sessionAvgLabel: 'Apr avg.', sessionAvg: 199, subj99: { p: 91, c: 71, m: 66 }, hardQs: '15/89', criticalConcepts: 42 },
+      { id: '2024-01-31-s1', year: 2024, dateLabel: '31 Jan 2024 Shift 1', tag: 'Critical Concepts', difficulty: 'Moderate', cutoff99: 169, cutoff90: 85, sessionAvgLabel: 'Jan avg.', sessionAvg: 190, subj99: { p: 83, c: 64, m: 40 }, hardQs: '12/90', criticalConcepts: 47 },
+      { id: '2024-02-01-s1', year: 2024, dateLabel: '1 Feb 2024 Shift 1', tag: 'Maths-heavy', difficulty: 'Tough', cutoff99: 163, cutoff90: 76, sessionAvgLabel: 'Jan avg.', sessionAvg: 190, subj99: { p: 72, c: 73, m: 36 }, hardQs: '17/90', criticalConcepts: 41 },
+      { id: '2024-04-09-s1', year: 2024, dateLabel: '9 Apr 2024 Shift 1', tag: 'Toughest April', difficulty: 'Tough', cutoff99: 186, cutoff90: 101, sessionAvgLabel: 'Apr avg.', sessionAvg: 199, subj99: { p: 81, c: 70, m: 54 }, hardQs: '12/87', criticalConcepts: 42 },
+
+      { id: '2025-04-02-s2', year: 2025, dateLabel: '2 Apr 2025 Shift 2', tag: 'Score booster', difficulty: 'Easy', cutoff99: 203, cutoff90: 118, sessionAvgLabel: 'Apr avg.', sessionAvg: 183, subj99: { p: 88, c: 64, m: 68 }, hardQs: '8/75', criticalConcepts: 34 },
+      { id: '2025-01-24-s2', year: 2025, dateLabel: '24 Jan 2025 Shift 2', tag: 'Warm-up', difficulty: 'Easy', cutoff99: 199, cutoff90: 110, sessionAvgLabel: 'Jan avg.', sessionAvg: 175, subj99: { p: 85, c: 76, m: 54 }, hardQs: '9/74', criticalConcepts: 37 },
+      { id: '2025-04-08-s2', year: 2025, dateLabel: '8 Apr 2025 Shift 2', tag: 'Critical Concepts', difficulty: 'Moderate', cutoff99: 184, cutoff90: 104, sessionAvgLabel: 'Apr avg.', sessionAvg: 183, subj99: { p: 79, c: 70, m: 52 }, hardQs: '13/75', criticalConcepts: 44 },
+      { id: '2025-01-23-s1', year: 2025, dateLabel: '23 Jan 2025 Shift 1', tag: 'Average paper', difficulty: 'Moderate', cutoff99: 177, cutoff90: 90, sessionAvgLabel: 'Jan avg.', sessionAvg: 175, subj99: { p: 69, c: 75, m: 48 }, hardQs: '13/75', criticalConcepts: 33 },
+      { id: '2025-04-04-s2', year: 2025, dateLabel: '4 Apr 2025 Shift 2', tag: 'Maths-heavy', difficulty: 'Tough', cutoff99: 176, cutoff90: 98, sessionAvgLabel: 'Apr avg.', sessionAvg: 183, subj99: { p: 82, c: 69, m: 42 }, hardQs: '18/75', criticalConcepts: 33 },
+      { id: '2025-04-02-s1', year: 2025, dateLabel: '2 Apr 2025 Shift 1', tag: 'Chemistry-heavy', difficulty: 'Tough', cutoff99: 171, cutoff90: 90, sessionAvgLabel: 'Apr avg.', sessionAvg: 183, subj99: { p: 74, c: 58, m: 56 }, hardQs: '13/75', criticalConcepts: 30 },
+      { id: '2025-01-22-s1', year: 2025, dateLabel: '22 Jan 2025 Shift 1', tag: 'Physics-heavy', difficulty: 'Tough', cutoff99: 157, cutoff90: 74, sessionAvgLabel: 'Jan avg.', sessionAvg: 175, subj99: { p: 65, c: 70, m: 39 }, hardQs: '15/75', criticalConcepts: 29 },
+      { id: '2025-01-28-s1', year: 2025, dateLabel: '28 Jan 2025 Shift 1', tag: 'Toughest', difficulty: 'Tough', cutoff99: 148, cutoff90: 73, sessionAvgLabel: 'Jan avg.', sessionAvg: 175, subj99: { p: 68, c: 66, m: 40 }, hardQs: '17/75', criticalConcepts: 32 },
+
+      { id: '2026-01-21-s2', year: 2026, dateLabel: '21 Jan 2026 Shift 2', tag: 'Warm-up', difficulty: 'Easy', cutoff99: 171, cutoff90: 83, sessionAvgLabel: 'Jan avg.', sessionAvg: 162, subj99: { p: 74, c: 66, m: 46 }, hardQs: '11/75', criticalConcepts: 33 },
+      { id: '2026-04-06-s2', year: 2026, dateLabel: '6 Apr 2026 Shift 2', tag: 'Score booster', difficulty: 'Easy', cutoff99: 195, cutoff90: 108, sessionAvgLabel: 'Apr avg.', sessionAvg: 183, subj99: { p: 83, c: 73, m: 56 }, hardQs: '13/75', criticalConcepts: 40 },
+      { id: '2026-04-04-s1', year: 2026, dateLabel: '4 Apr 2026 Shift 1', tag: 'Maths-heavy', difficulty: 'Moderate', cutoff99: 184, cutoff90: 110, sessionAvgLabel: 'Apr avg.', sessionAvg: 183, subj99: { p: 80, c: 76, m: 42 }, hardQs: '21/75', criticalConcepts: 22 },
+      { id: '2026-01-22-s2', year: 2026, dateLabel: '22 Jan 2026 Shift 2', tag: 'Lowest-scoring', difficulty: 'Moderate', cutoff99: 154, cutoff90: 80, sessionAvgLabel: 'Jan avg.', sessionAvg: 162, subj99: { p: 74, c: 59, m: 38 }, hardQs: '14/75', criticalConcepts: 30 },
+      { id: '2026-01-23-s1', year: 2026, dateLabel: '23 Jan 2026 Shift 1', tag: 'Critical Concepts', difficulty: 'Tough', cutoff99: 158, cutoff90: 76, sessionAvgLabel: 'Jan avg.', sessionAvg: 162, subj99: { p: 71, c: 60, m: 44 }, hardQs: '16/75', criticalConcepts: 40 },
+      { id: '2026-04-06-s1', year: 2026, dateLabel: '6 Apr 2026 Shift 1', tag: 'Physics-heavy', difficulty: 'Tough', cutoff99: 173, cutoff90: 88, sessionAvgLabel: 'Apr avg.', sessionAvg: 183, subj99: { p: 70, c: 65, m: 54 }, hardQs: '13/75', criticalConcepts: 24 },
+      { id: '2026-01-22-s1', year: 2026, dateLabel: '22 Jan 2026 Shift 1', tag: 'Chemistry-heavy', difficulty: 'Tough', cutoff99: 158, cutoff90: 75, sessionAvgLabel: 'Jan avg.', sessionAvg: 162, subj99: { p: 70, c: 55, m: 50 }, hardQs: '19/75', criticalConcepts: 39 },
+      { id: '2026-04-08-s2', year: 2026, dateLabel: '8 Apr 2026 Shift 2', tag: 'All-round tough', difficulty: 'Tough', cutoff99: 165, cutoff90: 90, sessionAvgLabel: 'Apr avg.', sessionAvg: 183, subj99: { p: 67, c: 67, m: 48 }, hardQs: '18/75', criticalConcepts: 32 }
+    ];
+
+    const CHECKLIST_DATA = [
+      { id: 'c-electrochem', subject: 'Chemistry', branch: 'Physical Chemistry · High Weightage', weightage: 4.80, shiftFreq: '53/58 shifts', name: 'Electrochemistry' },
+      { id: 'c-kinetics', subject: 'Chemistry', branch: 'Physical Chemistry · High Weightage', weightage: 4.70, shiftFreq: '57/58 shifts', name: 'Chemical Kinetics' },
+      { id: 'c-mole', subject: 'Chemistry', branch: 'Physical Chemistry · High Weightage', weightage: 4.70, shiftFreq: '53/58 shifts', name: 'Some Basic Concepts of Chemistry' },
+      { id: 'c-thermo', subject: 'Chemistry', branch: 'Physical Chemistry · High Weightage', weightage: 4.60, shiftFreq: '52/58 shifts', name: 'Thermodynamics' },
+      { id: 'c-atom', subject: 'Chemistry', branch: 'Physical Chemistry · High Weightage', weightage: 4.50, shiftFreq: '57/58 shifts', name: 'Structure of Atom' },
+      { id: 'c-solutions', subject: 'Chemistry', branch: 'Physical Chemistry · High Weightage', weightage: 3.90, shiftFreq: '49/58 shifts', name: 'Solutions' },
+      { id: 'c-chemeq', subject: 'Chemistry', branch: 'Physical Chemistry · Low Weightage', weightage: 2.70, shiftFreq: '35/58 shifts', name: 'Chemical Equilibrium' },
+      { id: 'c-pracchem', subject: 'Chemistry', branch: 'Physical Chemistry · Low Weightage', weightage: 2.40, shiftFreq: '32/58 shifts', name: 'Practical Chemistry' },
+      { id: 'c-ioneq', subject: 'Chemistry', branch: 'Physical Chemistry · Low Weightage', weightage: 2.40, shiftFreq: '29/58 shifts', name: 'Ionic Equilibrium' },
+      { id: 'c-redox', subject: 'Chemistry', branch: 'Physical Chemistry · Low Weightage', weightage: 1.30, shiftFreq: '19/58 shifts', name: 'Redox Reactions' },
+      { id: 'c-coord', subject: 'Chemistry', branch: 'Inorganic Chemistry · High Weightage', weightage: 7.30, shiftFreq: '57/58 shifts', name: 'Coordination Compounds' },
+      { id: 'c-dfblock', subject: 'Chemistry', branch: 'Inorganic Chemistry · High Weightage', weightage: 5.70, shiftFreq: '52/58 shifts', name: 'd and f Block Elements' },
+      { id: 'c-bonding', subject: 'Chemistry', branch: 'Inorganic Chemistry · High Weightage', weightage: 5.20, shiftFreq: '54/58 shifts', name: 'Chemical Bonding' },
+      { id: 'c-periodicity', subject: 'Chemistry', branch: 'Inorganic Chemistry · High Weightage', weightage: 3.60, shiftFreq: '50/58 shifts', name: 'Periodicity of Properties' },
+      { id: 'c-pblock15', subject: 'Chemistry', branch: 'Inorganic Chemistry · Low Weightage', weightage: 2.30, shiftFreq: '33/58 shifts', name: 'p-Block (Group 15–18)' },
+      { id: 'c-pblock13', subject: 'Chemistry', branch: 'Inorganic Chemistry · Low Weightage', weightage: 2.10, shiftFreq: '29/58 shifts', name: 'p-Block (Group 13 & 14)' },
+      { id: 'c-goc', subject: 'Chemistry', branch: 'Organic Chemistry · High Weightage', weightage: 6.60, shiftFreq: '53/58 shifts', name: 'General Organic Chemistry' },
+      { id: 'c-hydrocarbons', subject: 'Chemistry', branch: 'Organic Chemistry · High Weightage', weightage: 5.00, shiftFreq: '51/58 shifts', name: 'Hydrocarbons' },
+      { id: 'c-amines', subject: 'Chemistry', branch: 'Organic Chemistry · High Weightage', weightage: 4.20, shiftFreq: '51/58 shifts', name: 'Amines' },
+      { id: 'c-biomol', subject: 'Chemistry', branch: 'Organic Chemistry · High Weightage', weightage: 4.10, shiftFreq: '56/58 shifts', name: 'Biomolecules' },
+      { id: 'c-pracoc', subject: 'Chemistry', branch: 'Organic Chemistry · High Weightage', weightage: 4.10, shiftFreq: '53/58 shifts', name: 'Practical Organic Chemistry' },
+      { id: 'c-aldehydes', subject: 'Chemistry', branch: 'Organic Chemistry · High Weightage', weightage: 3.90, shiftFreq: '45/58 shifts', name: 'Aldehydes & Ketones' },
+      { id: 'c-halos', subject: 'Chemistry', branch: 'Organic Chemistry · High Weightage', weightage: 3.50, shiftFreq: '40/58 shifts', name: 'Haloalkanes & Haloarenes' },
+      { id: 'c-alcohols', subject: 'Chemistry', branch: 'Organic Chemistry · Low Weightage', weightage: 2.90, shiftFreq: '33/58 shifts', name: 'Alcohols, Phenols & Ethers' },
+      { id: 'c-isomerism', subject: 'Chemistry', branch: 'Organic Chemistry · Low Weightage', weightage: 2.00, shiftFreq: '27/58 shifts', name: 'Isomerism' },
+      { id: 'c-acids', subject: 'Chemistry', branch: 'Organic Chemistry · Low Weightage', weightage: 1.10, shiftFreq: '17/58 shifts', name: 'Carboxylic Acids & Derivatives' },
+
+      { id: 'm-diffeq', subject: 'Maths', branch: 'Calculus', weightage: 5.61, shiftFreq: 'Calculus', name: 'Differential Equations' },
+      { id: 'm-defint', subject: 'Maths', branch: 'Calculus', weightage: 5.35, shiftFreq: 'Calculus', name: 'Definite Integration' },
+      { id: 'm-func', subject: 'Maths', branch: 'Calculus', weightage: 5.23, shiftFreq: 'Calculus', name: 'Functions' },
+      { id: 'm-auc', subject: 'Maths', branch: 'Calculus', weightage: 3.81, shiftFreq: 'Calculus', name: 'Area Under Curves' },
+      { id: 'm-aod', subject: 'Maths', branch: 'Calculus', weightage: 3.10, shiftFreq: 'Calculus', name: 'Application of Derivatives' },
+      { id: 'm-limits', subject: 'Maths', branch: 'Calculus', weightage: 2.32, shiftFreq: 'Calculus', name: 'Limits' },
+      { id: 'm-cd', subject: 'Maths', branch: 'Calculus', weightage: 2.26, shiftFreq: 'Calculus', name: 'Continuity & Differentiability' },
+      { id: 'm-indefint', subject: 'Maths', branch: 'Calculus', weightage: 1.55, shiftFreq: 'Calculus', name: 'Indefinite Integration' },
+      { id: 'm-diff', subject: 'Maths', branch: 'Calculus', weightage: 0.77, shiftFreq: 'Calculus', name: 'Differentiation' },
+      { id: 'm-sns', subject: 'Maths', branch: 'Sequences, Binomial & PnC', weightage: 6.13, shiftFreq: 'Algebra', name: 'Sequences & Series' },
+      { id: 'm-pnc', subject: 'Maths', branch: 'Sequences, Binomial & PnC', weightage: 4.13, shiftFreq: 'Algebra', name: 'Permutation & Combination' },
+      { id: 'm-binom', subject: 'Maths', branch: 'Sequences, Binomial & PnC', weightage: 4.13, shiftFreq: 'Algebra', name: 'Binomial Theorem' },
+      { id: 'm-lines', subject: 'Maths', branch: 'Coordinate Geometry', weightage: 4.13, shiftFreq: 'Coordinate', name: 'Straight Lines' },
+      { id: 'm-circle', subject: 'Maths', branch: 'Coordinate Geometry', weightage: 2.77, shiftFreq: 'Coordinate', name: 'Circle' },
+      { id: 'm-ellipse', subject: 'Maths', branch: 'Coordinate Geometry', weightage: 2.52, shiftFreq: 'Coordinate', name: 'Ellipse' },
+      { id: 'm-hyperbola', subject: 'Maths', branch: 'Coordinate Geometry', weightage: 2.00, shiftFreq: 'Coordinate', name: 'Hyperbola' },
+      { id: 'm-parabola', subject: 'Maths', branch: 'Coordinate Geometry', weightage: 1.94, shiftFreq: 'Coordinate', name: 'Parabola' },
+      { id: 'm-3d', subject: 'Maths', branch: 'Vectors & 3D Geometry', weightage: 6.84, shiftFreq: 'Vector & 3D', name: 'Three-Dimensional Geometry' },
+      { id: 'm-vec', subject: 'Maths', branch: 'Vectors & 3D Geometry', weightage: 5.55, shiftFreq: 'Vector & 3D', name: 'Vector Algebra' },
+      { id: 'm-sets', subject: 'Maths', branch: 'Sets & Trigonometry', weightage: 2.84, shiftFreq: 'Trig & Sets', name: 'Sets & Relations' },
+      { id: 'm-trigri', subject: 'Maths', branch: 'Sets & Trigonometry', weightage: 1.68, shiftFreq: 'Trig & Sets', name: 'Trigonometric Ratios & Identities' },
+      { id: 'm-itf', subject: 'Maths', branch: 'Sets & Trigonometry', weightage: 1.61, shiftFreq: 'Trig & Sets', name: 'Inverse Trigonometric Functions' },
+      { id: 'm-trigeq', subject: 'Maths', branch: 'Sets & Trigonometry', weightage: 1.48, shiftFreq: 'Trig & Sets', name: 'Trigonometric Equations' },
+      { id: 'm-quad', subject: 'Maths', branch: 'Quadratic & Complex', weightage: 4.00, shiftFreq: 'Algebra', name: 'Quadratic Equations' },
+      { id: 'm-complex', subject: 'Maths', branch: 'Quadratic & Complex', weightage: 3.74, shiftFreq: 'Algebra', name: 'Complex Numbers' },
+      { id: 'm-matrices', subject: 'Maths', branch: 'Matrices & Determinants', weightage: 3.87, shiftFreq: 'Matrices', name: 'Matrices' },
+      { id: 'm-det', subject: 'Maths', branch: 'Matrices & Determinants', weightage: 2.97, shiftFreq: 'Matrices', name: 'Determinants' },
+      { id: 'm-prob', subject: 'Maths', branch: 'Probability & Statistics', weightage: 4.32, shiftFreq: 'Prob & Stats', name: 'Probability' },
+      { id: 'm-stats', subject: 'Maths', branch: 'Probability & Statistics', weightage: 2.45, shiftFreq: 'Prob & Stats', name: 'Statistics' },
+
+      { id: 'p-mathtools', subject: 'Physics', branch: 'Mechanics & Foundation', weightage: 0.65, shiftFreq: 'Foundation', name: 'Mathematical Tools' },
+      { id: 'p-units', subject: 'Physics', branch: 'Mechanics & Foundation', weightage: 5.23, shiftFreq: 'Foundation', name: 'Units, Dimensions & Measurement' },
+      { id: 'p-1d', subject: 'Physics', branch: 'Mechanics & Foundation', weightage: 2.32, shiftFreq: 'Mechanics', name: 'Motion in One Dimension' },
+      { id: 'p-2d', subject: 'Physics', branch: 'Mechanics & Foundation', weightage: 2.06, shiftFreq: 'Mechanics', name: 'Motion in Two Dimensions' },
+      { id: 'p-nlm', subject: 'Physics', branch: 'Mechanics & Foundation', weightage: 2.65, shiftFreq: 'Mechanics', name: 'Laws of Motion' },
+      { id: 'p-circular', subject: 'Physics', branch: 'Mechanics & Foundation', weightage: 1.81, shiftFreq: 'Mechanics', name: 'Circular Motion' },
+      { id: 'p-wep', subject: 'Physics', branch: 'Mechanics & Foundation', weightage: 2.65, shiftFreq: 'Mechanics', name: 'Work, Energy & Power' },
+      { id: 'p-com', subject: 'Physics', branch: 'Mechanics & Foundation', weightage: 1.35, shiftFreq: 'Mechanics', name: 'Centre of Mass, Momentum & Collision' },
+      { id: 'p-rotational', subject: 'Physics', branch: 'Mechanics & Foundation', weightage: 4.97, shiftFreq: 'Mechanics', name: 'Rotational Motion' },
+      { id: 'p-gravitation', subject: 'Physics', branch: 'Mechanics & Foundation', weightage: 2.65, shiftFreq: 'Mechanics', name: 'Gravitation' },
+      { id: 'p-solids', subject: 'Physics', branch: 'Properties of Matter & Thermal', weightage: 2.45, shiftFreq: 'Properties', name: 'Mechanical Properties of Solids' },
+      { id: 'p-fluids', subject: 'Physics', branch: 'Properties of Matter & Thermal', weightage: 4.26, shiftFreq: 'Properties', name: 'Mechanical Properties of Fluids' },
+      { id: 'p-thermal', subject: 'Physics', branch: 'Properties of Matter & Thermal', weightage: 1.55, shiftFreq: 'Thermal', name: 'Thermal Properties of Matter' },
+      { id: 'p-thermo', subject: 'Physics', branch: 'Properties of Matter & Thermal', weightage: 3.55, shiftFreq: 'Thermal', name: 'Thermodynamics' },
+      { id: 'p-ktg', subject: 'Physics', branch: 'Properties of Matter & Thermal', weightage: 3.16, shiftFreq: 'Thermal', name: 'Kinetic Theory of Gases' },
+      { id: 'p-shm', subject: 'Physics', branch: 'Oscillations & Waves', weightage: 2.39, shiftFreq: 'Waves', name: 'Oscillations & Simple Harmonic Motion' },
+      { id: 'p-waves', subject: 'Physics', branch: 'Oscillations & Waves', weightage: 2.00, shiftFreq: 'Waves', name: 'Waves & Sound' },
+      { id: 'p-electrostatics', subject: 'Physics', branch: 'Electrodynamics', weightage: 6.00, shiftFreq: 'Electrodynamics', name: 'Electrostatics' },
+      { id: 'p-capacitance', subject: 'Physics', branch: 'Electrodynamics', weightage: 3.03, shiftFreq: 'Electrodynamics', name: 'Capacitance' },
+      { id: 'p-current', subject: 'Physics', branch: 'Electrodynamics', weightage: 5.74, shiftFreq: 'Electrodynamics', name: 'Current Electricity' },
+      { id: 'p-mec', subject: 'Physics', branch: 'Electrodynamics', weightage: 4.45, shiftFreq: 'Electrodynamics', name: 'Magnetic Effects of Current' },
+      { id: 'p-magprop', subject: 'Physics', branch: 'Electrodynamics', weightage: 0.97, shiftFreq: 'Electrodynamics', name: 'Magnetic Properties of Matter' },
+      { id: 'p-emi', subject: 'Physics', branch: 'Electrodynamics', weightage: 3.03, shiftFreq: 'Electrodynamics', name: 'Electromagnetic Induction' },
+      { id: 'p-ac', subject: 'Physics', branch: 'Electrodynamics', weightage: 2.84, shiftFreq: 'Electrodynamics', name: 'Alternating Current' },
+      { id: 'p-emw', subject: 'Physics', branch: 'Optics & Modern Physics', weightage: 3.29, shiftFreq: 'Optics', name: 'Electromagnetic Waves' },
+      { id: 'p-rayoptics', subject: 'Physics', branch: 'Optics & Modern Physics', weightage: 6.13, shiftFreq: 'Optics', name: 'Ray Optics' },
+      { id: 'p-waveoptics', subject: 'Physics', branch: 'Optics & Modern Physics', weightage: 4.13, shiftFreq: 'Optics', name: 'Wave Optics' },
+      { id: 'p-dual', subject: 'Physics', branch: 'Optics & Modern Physics', weightage: 3.55, shiftFreq: 'Modern', name: 'Dual Nature of Radiation & Matter' },
+      { id: 'p-atomic', subject: 'Physics', branch: 'Optics & Modern Physics', weightage: 2.97, shiftFreq: 'Modern', name: 'Atomic Physics' },
+      { id: 'p-nuclear', subject: 'Physics', branch: 'Optics & Modern Physics', weightage: 2.52, shiftFreq: 'Modern', name: 'Nuclear Physics' },
+      { id: 'p-semi', subject: 'Physics', branch: 'Optics & Modern Physics', weightage: 3.87, shiftFreq: 'Modern', name: 'Semiconductor Electronics' },
+      { id: 'p-exp', subject: 'Physics', branch: 'Optics & Modern Physics', weightage: 1.81, shiftFreq: 'Experimental', name: 'Experimental Physics' }
+    ];
+
+    const PRACTICE_SHIFTS_2022_2026 = [
+      { id: 'ps-2022-06-24-m', year: 2022, month: 6, day: 24, slot: 1, session: 'Jun', sessionAvg: 74, dateLabel: '24 June 2022 Morning Slot', phy99: 76, phy90: 44, phyAvg: 39, phyDiff: 'Moderate', chem99: 72, chem90: 41, chemAvg: 36, chemDiff: 'Moderate', math99: 58, math90: 29, mathAvg: 24, mathDiff: 'Tough' },
+      { id: 'ps-2022-06-24-e', year: 2022, month: 6, day: 24, slot: 2, session: 'Jun', sessionAvg: 72, dateLabel: '24 June 2022 Evening Slot', phy99: 74, phy90: 43, phyAvg: 38, phyDiff: 'Moderate', chem99: 71, chem90: 40, chemAvg: 35, chemDiff: 'Moderate', math99: 56, math90: 28, mathAvg: 23, mathDiff: 'Tough' },
+      { id: 'ps-2022-06-25-m', year: 2022, month: 6, day: 25, slot: 1, session: 'Jun', sessionAvg: 75, dateLabel: '25 June 2022 Morning Slot', phy99: 77, phy90: 45, phyAvg: 40, phyDiff: 'Easy', chem99: 73, chem90: 41, chemAvg: 37, chemDiff: 'Moderate', math99: 59, math90: 30, mathAvg: 25, mathDiff: 'Moderate' },
+      { id: 'ps-2022-06-25-e', year: 2022, month: 6, day: 25, slot: 2, session: 'Jun', sessionAvg: 71, dateLabel: '25 June 2022 Evening Slot', phy99: 73, phy90: 42, phyAvg: 37, phyDiff: 'Moderate', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 55, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2022-06-26-m', year: 2022, month: 6, day: 26, slot: 1, session: 'Jun', sessionAvg: 73, dateLabel: '26 June 2022 Morning Slot', phy99: 75, phy90: 43, phyAvg: 38, phyDiff: 'Moderate', chem99: 71, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 57, math90: 28, mathAvg: 23, mathDiff: 'Tough' },
+      { id: 'ps-2022-06-26-e', year: 2022, month: 6, day: 26, slot: 2, session: 'Jun', sessionAvg: 70, dateLabel: '26 June 2022 Evening Slot', phy99: 72, phy90: 41, phyAvg: 36, phyDiff: 'Tough', chem99: 69, chem90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 54, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2022-06-27-m', year: 2022, month: 6, day: 27, slot: 1, session: 'Jun', sessionAvg: 74, dateLabel: '27 June 2022 Morning Slot', phy99: 76, phy90: 44, phyAvg: 39, phyDiff: 'Moderate', chem99: 72, chem90: 41, chemAvg: 36, chemDiff: 'Moderate', math99: 58, math90: 29, mathAvg: 24, mathDiff: 'Tough' },
+      { id: 'ps-2022-06-27-e', year: 2022, month: 6, day: 27, slot: 2, session: 'Jun', sessionAvg: 72, dateLabel: '27 June 2022 Evening Slot', phy99: 74, phy90: 43, phyAvg: 38, phyDiff: 'Moderate', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 56, math90: 28, mathAvg: 23, mathDiff: 'Tough' },
+      { id: 'ps-2022-06-28-m', year: 2022, month: 6, day: 28, slot: 1, session: 'Jun', sessionAvg: 76, dateLabel: '28 June 2022 Morning Slot', phy99: 78, phy90: 45, phyAvg: 40, phyDiff: 'Easy', chem99: 74, chem90: 42, chemAvg: 37, chemDiff: 'Easy', math99: 60, math90: 30, mathAvg: 25, mathDiff: 'Moderate' },
+      { id: 'ps-2022-06-28-e', year: 2022, month: 6, day: 28, slot: 2, session: 'Jun', sessionAvg: 71, dateLabel: '28 June 2022 Evening Slot', phy99: 73, phy90: 42, phyAvg: 37, phyDiff: 'Moderate', chem99: 69, chem90: 39, chemAvg: 34, chemDiff: 'Moderate', math99: 55, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2022-06-29-m', year: 2022, month: 6, day: 29, slot: 1, session: 'Jun', sessionAvg: 73, dateLabel: '29 June 2022 Morning Slot', phy99: 75, phy90: 43, phyAvg: 38, phyDiff: 'Moderate', chem99: 71, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 57, math90: 28, mathAvg: 23, mathDiff: 'Tough' },
+      { id: 'ps-2022-06-29-e', year: 2022, month: 6, day: 29, slot: 2, session: 'Jun', sessionAvg: 70, dateLabel: '29 June 2022 Evening Slot', phy99: 72, phy90: 41, phyAvg: 36, phyDiff: 'Tough', chem99: 68, chem90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 54, math90: 26, mathAvg: 21, mathDiff: 'Tough' },
+      { id: 'ps-2022-07-25-m', year: 2022, month: 7, day: 25, slot: 1, session: 'Jul', sessionAvg: 75, dateLabel: '25 July 2022 Morning Slot', phy99: 77, phy90: 44, phyAvg: 40, phyDiff: 'Easy', chem99: 73, chem90: 41, chemAvg: 37, chemDiff: 'Moderate', math99: 59, math90: 30, mathAvg: 25, mathDiff: 'Moderate' },
+      { id: 'ps-2022-07-25-e', year: 2022, month: 7, day: 25, slot: 2, session: 'Jul', sessionAvg: 72, dateLabel: '25 July 2022 Evening Slot', phy99: 74, phy90: 42, phyAvg: 38, phyDiff: 'Moderate', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 56, math90: 28, mathAvg: 23, mathDiff: 'Tough' },
+      { id: 'ps-2022-07-26-m', year: 2022, month: 7, day: 26, slot: 1, session: 'Jul', sessionAvg: 76, dateLabel: '26 July 2022 Morning Slot', phy99: 78, phy90: 45, phyAvg: 41, phyDiff: 'Easy', chem99: 74, chem90: 42, chemAvg: 38, chemDiff: 'Moderate', math99: 60, math90: 31, mathAvg: 25, mathDiff: 'Moderate' },
+      { id: 'ps-2022-07-26-e', year: 2022, month: 7, day: 26, slot: 2, session: 'Jul', sessionAvg: 71, dateLabel: '26 July 2022 Evening Slot', phy99: 73, phy90: 42, phyAvg: 37, phyDiff: 'Moderate', chem99: 69, chem90: 39, chemAvg: 34, chemDiff: 'Moderate', math99: 55, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2022-07-27-m', year: 2022, month: 7, day: 27, slot: 1, session: 'Jul', sessionAvg: 74, dateLabel: '27 July 2022 Morning Slot', phy99: 76, phy90: 44, phyAvg: 39, phyDiff: 'Moderate', chem99: 72, chem90: 41, chemAvg: 36, chemDiff: 'Moderate', math99: 58, math90: 29, mathAvg: 24, mathDiff: 'Tough' },
+      { id: 'ps-2022-07-27-e', year: 2022, month: 7, day: 27, slot: 2, session: 'Jul', sessionAvg: 70, dateLabel: '27 July 2022 Evening Slot', phy99: 72, phy90: 41, phyAvg: 36, phyDiff: 'Tough', chem99: 69, chem90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 54, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2022-07-28-m', year: 2022, month: 7, day: 28, slot: 1, session: 'Jul', sessionAvg: 73, dateLabel: '28 July 2022 Morning Slot', phy99: 75, phy90: 43, phyAvg: 38, phyDiff: 'Moderate', chem99: 71, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 57, math90: 28, mathAvg: 23, mathDiff: 'Tough' },
+      { id: 'ps-2022-07-28-e', year: 2022, month: 7, day: 28, slot: 2, session: 'Jul', sessionAvg: 69, dateLabel: '28 July 2022 Evening Slot', phy99: 71, phy90: 40, phyAvg: 36, phyDiff: 'Tough', chem99: 68, chem90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 53, math90: 26, mathAvg: 21, mathDiff: 'Tough' },
+      { id: 'ps-2022-07-29-m', year: 2022, month: 7, day: 29, slot: 1, session: 'Jul', sessionAvg: 75, dateLabel: '29 July 2022 Morning Slot', phy99: 77, phy90: 44, phyAvg: 40, phyDiff: 'Easy', chem99: 73, chem90: 41, chemAvg: 37, chemDiff: 'Moderate', math99: 59, math90: 30, mathAvg: 25, mathDiff: 'Moderate' },
+      { id: 'ps-2022-07-29-e', year: 2022, month: 7, day: 29, slot: 2, session: 'Jul', sessionAvg: 72, dateLabel: '29 July 2022 Evening Slot', phy99: 74, phy90: 42, phyAvg: 38, phyDiff: 'Moderate', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 56, math90: 28, mathAvg: 23, mathDiff: 'Tough' },
+      { id: 'ps-2022-07-30-m', year: 2022, month: 7, day: 30, slot: 1, session: 'Jul', sessionAvg: 74, dateLabel: '30 July 2022 Morning Slot', phy99: 76, phy90: 44, phyAvg: 39, phyDiff: 'Moderate', chem99: 72, chem90: 41, chemAvg: 36, chemDiff: 'Moderate', math99: 58, math90: 29, mathAvg: 24, mathDiff: 'Tough' },
+
+      { id: 'ps-2023-01-24-m', year: 2023, month: 1, day: 24, slot: 1, session: 'Jan', sessionAvg: 72, dateLabel: '24 January 2023 Morning Slot', phy99: 74, phy90: 42, phyAvg: 38, phyDiff: 'Moderate', chem99: 71, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 54, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2023-01-24-e', year: 2023, month: 1, day: 24, slot: 2, session: 'Jan', sessionAvg: 70, dateLabel: '24 January 2023 Evening Slot', phy99: 72, phy90: 41, phyAvg: 37, phyDiff: 'Moderate', chem99: 69, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 52, math90: 26, mathAvg: 21, mathDiff: 'Tough' },
+      { id: 'ps-2023-01-25-m', year: 2023, month: 1, day: 25, slot: 1, session: 'Jan', sessionAvg: 74, dateLabel: '25 January 2023 Morning Slot', phy99: 76, phy90: 43, phyAvg: 39, phyDiff: 'Easy', chem99: 72, chem90: 41, chemAvg: 36, chemDiff: 'Moderate', math99: 56, math90: 28, mathAvg: 23, mathDiff: 'Moderate' },
+      { id: 'ps-2023-01-25-e', year: 2023, month: 1, day: 25, slot: 2, session: 'Jan', sessionAvg: 71, dateLabel: '25 January 2023 Evening Slot', phy99: 73, phy90: 41, phyAvg: 37, phyDiff: 'Moderate', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 53, math90: 26, mathAvg: 21, mathDiff: 'Tough' },
+      { id: 'ps-2023-01-29-m', year: 2023, month: 1, day: 29, slot: 1, session: 'Jan', sessionAvg: 73, dateLabel: '29 January 2023 Morning Slot', phy99: 75, phy90: 43, phyAvg: 38, phyDiff: 'Moderate', chem99: 71, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 55, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2023-01-29-e', year: 2023, month: 1, day: 29, slot: 2, session: 'Jan', sessionAvg: 68, dateLabel: '29 January 2023 Evening Slot', phy99: 70, phy90: 39, phyAvg: 35, phyDiff: 'Tough', chem99: 67, chem90: 37, chemAvg: 33, chemDiff: 'Tough', math99: 50, math90: 24, mathAvg: 20, mathDiff: 'Tough' },
+      { id: 'ps-2023-01-30-m', year: 2023, month: 1, day: 30, slot: 1, session: 'Jan', sessionAvg: 75, dateLabel: '30 January 2023 Morning Slot', phy99: 77, phy90: 44, phyAvg: 40, phyDiff: 'Easy', chem99: 73, chem90: 41, chemAvg: 37, chemDiff: 'Easy', math99: 57, math90: 29, mathAvg: 24, mathDiff: 'Moderate' },
+      { id: 'ps-2023-01-30-e', year: 2023, month: 1, day: 30, slot: 2, session: 'Jan', sessionAvg: 72, dateLabel: '30 January 2023 Evening Slot', phy99: 74, phy90: 42, phyAvg: 38, phyDiff: 'Moderate', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 54, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2023-01-31-m', year: 2023, month: 1, day: 31, slot: 1, session: 'Jan', sessionAvg: 74, dateLabel: '31 January 2023 Morning Slot', phy99: 76, phy90: 43, phyAvg: 39, phyDiff: 'Moderate', chem99: 72, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 56, math90: 28, mathAvg: 23, mathDiff: 'Moderate' },
+      { id: 'ps-2023-01-31-e', year: 2023, month: 1, day: 31, slot: 2, session: 'Jan', sessionAvg: 69, dateLabel: '31 January 2023 Evening Slot', phy99: 71, phy90: 40, phyAvg: 36, phyDiff: 'Tough', chem99: 68, chem90: 38, chemAvg: 34, chemDiff: 'Tough', math99: 51, math90: 25, mathAvg: 20, mathDiff: 'Tough' },
+      { id: 'ps-2023-02-01-m', year: 2023, month: 2, day: 1, slot: 1, session: 'Jan', sessionAvg: 73, dateLabel: '1 February 2023 Morning Slot', phy99: 75, phy90: 43, phyAvg: 38, phyDiff: 'Moderate', chem99: 71, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 55, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2023-02-01-e', year: 2023, month: 2, day: 1, slot: 2, session: 'Jan', sessionAvg: 70, dateLabel: '1 February 2023 Evening Slot', phy99: 72, phy90: 41, phyAvg: 37, phyDiff: 'Moderate', chem99: 69, chem90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 52, math90: 26, mathAvg: 21, mathDiff: 'Tough' },
+      { id: 'ps-2023-04-06-m', year: 2023, month: 4, day: 6, slot: 1, session: 'Apr', sessionAvg: 76, dateLabel: '6 April 2023 Morning Slot', phy99: 79, phy90: 45, phyAvg: 41, phyDiff: 'Easy', chem99: 74, chem90: 42, chemAvg: 38, chemDiff: 'Easy', math99: 60, math90: 31, mathAvg: 25, mathDiff: 'Moderate' },
+      { id: 'ps-2023-04-06-e', year: 2023, month: 4, day: 6, slot: 2, session: 'Apr', sessionAvg: 73, dateLabel: '6 April 2023 Evening Slot', phy99: 76, phy90: 43, phyAvg: 39, phyDiff: 'Moderate', chem99: 72, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 57, math90: 29, mathAvg: 23, mathDiff: 'Tough' },
+      { id: 'ps-2023-04-08-m', year: 2023, month: 4, day: 8, slot: 1, session: 'Apr', sessionAvg: 77, dateLabel: '8 April 2023 Morning Slot', phy99: 80, phy90: 46, phyAvg: 42, phyDiff: 'Easy', chem99: 75, chem90: 43, chemAvg: 39, chemDiff: 'Easy', math99: 61, math90: 32, mathAvg: 26, mathDiff: 'Moderate' },
+      { id: 'ps-2023-04-08-e', year: 2023, month: 4, day: 8, slot: 2, session: 'Apr', sessionAvg: 74, dateLabel: '8 April 2023 Evening Slot', phy99: 77, phy90: 44, phyAvg: 39, phyDiff: 'Moderate', chem99: 72, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 58, math90: 29, mathAvg: 24, mathDiff: 'Tough' },
+      { id: 'ps-2023-04-10-m', year: 2023, month: 4, day: 10, slot: 1, session: 'Apr', sessionAvg: 76, dateLabel: '10 April 2023 Morning Slot', phy99: 79, phy90: 45, phyAvg: 41, phyDiff: 'Easy', chem99: 74, chem90: 42, chemAvg: 38, chemDiff: 'Moderate', math99: 60, math90: 31, mathAvg: 25, mathDiff: 'Moderate' },
+      { id: 'ps-2023-04-10-e', year: 2023, month: 4, day: 10, slot: 2, session: 'Apr', sessionAvg: 72, dateLabel: '10 April 2023 Evening Slot', phy99: 75, phy90: 42, phyAvg: 38, phyDiff: 'Moderate', chem99: 71, chem90: 40, chemAvg: 35, chemDiff: 'Moderate', math99: 56, math90: 28, mathAvg: 23, mathDiff: 'Tough' },
+      { id: 'ps-2023-04-11-m', year: 2023, month: 4, day: 11, slot: 1, session: 'Apr', sessionAvg: 75, dateLabel: '11 April 2023 Morning Slot', phy99: 78, phy90: 44, phyAvg: 40, phyDiff: 'Easy', chem99: 73, chem90: 41, chemAvg: 37, chemDiff: 'Moderate', math99: 59, math90: 30, mathAvg: 24, mathDiff: 'Moderate' },
+      { id: 'ps-2023-04-11-e', year: 2023, month: 4, day: 11, slot: 2, session: 'Apr', sessionAvg: 71, dateLabel: '11 April 2023 Evening Slot', phy99: 74, phy90: 42, phyAvg: 37, phyDiff: 'Moderate', chem99: 69, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 55, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2023-04-12-e', year: 2023, month: 4, day: 12, slot: 2, session: 'Apr', sessionAvg: 75, dateLabel: '12 April 2023 Evening Slot', phy99: 77, phy90: 44, phyAvg: 40, phyDiff: 'Moderate', chem99: 73, chem90: 41, chemAvg: 37, chemDiff: 'Moderate', math99: 58, math90: 30, mathAvg: 24, mathDiff: 'Tough' },
+      { id: 'ps-2023-04-13-m', year: 2023, month: 4, day: 13, slot: 1, session: 'Apr', sessionAvg: 76, dateLabel: '13 April 2023 Morning Slot', phy99: 79, phy90: 45, phyAvg: 41, phyDiff: 'Easy', chem99: 74, chem90: 42, chemAvg: 38, chemDiff: 'Easy', math99: 60, math90: 31, mathAvg: 25, mathDiff: 'Moderate' },
+      { id: 'ps-2023-04-13-e', year: 2023, month: 4, day: 13, slot: 2, session: 'Apr', sessionAvg: 72, dateLabel: '13 April 2023 Evening Slot', phy99: 75, phy90: 42, phyAvg: 38, phyDiff: 'Moderate', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 56, math90: 28, mathAvg: 23, mathDiff: 'Tough' },
+      { id: 'ps-2023-04-15-m', year: 2023, month: 4, day: 15, slot: 1, session: 'Apr', sessionAvg: 74, dateLabel: '15 April 2023 Morning Slot', phy99: 77, phy90: 44, phyAvg: 39, phyDiff: 'Moderate', chem99: 72, chem90: 41, chemAvg: 36, chemDiff: 'Moderate', math99: 58, math90: 29, mathAvg: 24, mathDiff: 'Tough' },
+
+      { id: 'ps-2024-01-27-m', year: 2024, month: 1, day: 27, slot: 1, session: 'Jan', sessionAvg: 81, dateLabel: '27 January 2024 Morning Slot', phy99: 87, phy90: 52, phyAvg: 46, phyDiff: 'Easy', chem99: 85, chem90: 49, chemAvg: 44, chemDiff: 'Easy', math99: 77, chem90: 41, mathAvg: 34, mathDiff: 'Easy' },
+      { id: 'ps-2024-01-27-e', year: 2024, month: 1, day: 27, slot: 2, session: 'Jan', sessionAvg: 79, dateLabel: '27 January 2024 Evening Slot', phy99: 85, phy90: 50, phyAvg: 45, phyDiff: 'Easy', chem99: 82, chem90: 47, chemAvg: 42, chemDiff: 'Easy', math99: 72, math90: 39, mathAvg: 32, mathDiff: 'Easy' },
+      { id: 'ps-2024-01-29-m', year: 2024, month: 1, day: 29, slot: 1, session: 'Jan', sessionAvg: 77, dateLabel: '29 January 2024 Morning Slot', phy99: 84, phy90: 48, phyAvg: 44, phyDiff: 'Easy', chem99: 75, chem90: 43, chemAvg: 38, chemDiff: 'Moderate', math99: 58, math90: 30, mathAvg: 25, mathDiff: 'Moderate' },
+      { id: 'ps-2024-01-29-e', year: 2024, month: 1, day: 29, slot: 2, session: 'Jan', sessionAvg: 75, dateLabel: '29 January 2024 Evening Slot', phy99: 82, phy90: 47, phyAvg: 42, phyDiff: 'Easy', chem99: 72, chem90: 41, chemAvg: 36, chemDiff: 'Moderate', math99: 52, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2024-01-30-m', year: 2024, month: 1, day: 30, slot: 1, session: 'Jan', sessionAvg: 76, dateLabel: '30 January 2024 Morning Slot', phy99: 83, phy90: 48, phyAvg: 43, phyDiff: 'Easy', chem99: 73, chem90: 41, chemAvg: 37, chemDiff: 'Moderate', math99: 54, math90: 28, mathAvg: 23, mathDiff: 'Moderate' },
+      { id: 'ps-2024-01-30-e', year: 2024, month: 1, day: 30, slot: 2, session: 'Jan', sessionAvg: 74, dateLabel: '30 January 2024 Evening Slot', phy99: 81, phy90: 46, phyAvg: 41, phyDiff: 'Moderate', chem99: 71, chem90: 40, chemAvg: 35, chemDiff: 'Moderate', math99: 48, math90: 25, mathAvg: 20, mathDiff: 'Tough' },
+      { id: 'ps-2024-01-31-m', year: 2024, month: 1, day: 31, slot: 1, session: 'Jan', sessionAvg: 73, dateLabel: '31 January 2024 Morning Slot', phy99: 83, phy90: 47, phyAvg: 43, phyDiff: 'Easy', chem99: 64, chem90: 36, chemAvg: 32, chemDiff: 'Tough', math99: 40, math90: 21, mathAvg: 17, mathDiff: 'Tough' },
+      { id: 'ps-2024-01-31-e', year: 2024, month: 1, day: 31, slot: 2, session: 'Jan', sessionAvg: 72, dateLabel: '31 January 2024 Evening Slot', phy99: 80, phy90: 45, phyAvg: 41, phyDiff: 'Moderate', chem99: 66, chem90: 37, chemAvg: 33, chemDiff: 'Tough', math99: 42, math90: 22, mathAvg: 18, mathDiff: 'Tough' },
+      { id: 'ps-2024-02-01-m', year: 2024, month: 2, day: 1, slot: 1, session: 'Feb', sessionAvg: 70, dateLabel: '1 February 2024 Morning Slot', phy99: 72, phy90: 41, phyAvg: 37, phyDiff: 'Tough', chem99: 73, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 36, math90: 19, mathAvg: 15, mathDiff: 'Tough' },
+      { id: 'ps-2024-02-01-e', year: 2024, month: 2, day: 1, slot: 2, session: 'Feb', sessionAvg: 69, dateLabel: '1 February 2024 Evening Slot', phy99: 71, phy90: 40, phyAvg: 36, phyDiff: 'Tough', chem99: 71, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 35, math90: 18, mathAvg: 15, mathDiff: 'Tough' },
+      { id: 'ps-2024-04-04-m', year: 2024, month: 4, day: 4, slot: 1, session: 'Apr', sessionAvg: 79, dateLabel: '4 April 2024 Morning Slot', phy99: 86, phy90: 50, phyAvg: 45, phyDiff: 'Easy', chem99: 74, chem90: 42, chemAvg: 37, chemDiff: 'Moderate', math99: 62, math90: 33, mathAvg: 27, mathDiff: 'Moderate' },
+      { id: 'ps-2024-04-04-e', year: 2024, month: 4, day: 4, slot: 2, session: 'Apr', sessionAvg: 77, dateLabel: '4 April 2024 Evening Slot', phy99: 84, phy90: 49, phyAvg: 44, phyDiff: 'Easy', chem99: 72, chem90: 41, chemAvg: 36, chemDiff: 'Moderate', math99: 58, math90: 30, mathAvg: 25, mathDiff: 'Moderate' },
+      { id: 'ps-2024-04-05-m', year: 2024, month: 4, day: 5, slot: 1, session: 'Apr', sessionAvg: 78, dateLabel: '5 April 2024 Morning Slot', phy99: 85, phy90: 49, phyAvg: 44, phyDiff: 'Easy', chem99: 73, chem90: 41, chemAvg: 37, chemDiff: 'Moderate', math99: 60, math90: 31, mathAvg: 26, mathDiff: 'Moderate' },
+      { id: 'ps-2024-04-05-e', year: 2024, month: 4, day: 5, slot: 2, session: 'Apr', sessionAvg: 76, dateLabel: '5 April 2024 Evening Slot', phy99: 82, phy90: 47, phyAvg: 43, phyDiff: 'Moderate', chem99: 71, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 56, math90: 29, mathAvg: 24, mathDiff: 'Tough' },
+      { id: 'ps-2024-04-06-m', year: 2024, month: 4, day: 6, slot: 1, session: 'Apr', sessionAvg: 82, dateLabel: '6 April 2024 Morning Slot', phy99: 91, phy90: 54, phyAvg: 48, phyDiff: 'Easy', chem99: 71, chem90: 40, chemAvg: 35, chemDiff: 'Moderate', math99: 66, math90: 35, mathAvg: 29, mathDiff: 'Moderate' },
+      { id: 'ps-2024-04-06-e', year: 2024, month: 4, day: 6, slot: 2, session: 'Apr', sessionAvg: 80, dateLabel: '6 April 2024 Evening Slot', phy99: 88, phy90: 52, phyAvg: 47, phyDiff: 'Easy', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 63, math90: 33, mathAvg: 28, mathDiff: 'Moderate' },
+      { id: 'ps-2024-04-08-m', year: 2024, month: 4, day: 8, slot: 1, session: 'Apr', sessionAvg: 77, dateLabel: '8 April 2024 Morning Slot', phy99: 83, phy90: 48, phyAvg: 43, phyDiff: 'Moderate', chem99: 72, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 57, math90: 29, mathAvg: 24, mathDiff: 'Tough' },
+      { id: 'ps-2024-04-08-e', year: 2024, month: 4, day: 8, slot: 2, session: 'Apr', sessionAvg: 75, dateLabel: '8 April 2024 Evening Slot', phy99: 80, phy90: 46, phyAvg: 42, phyDiff: 'Moderate', chem99: 69, chem90: 39, chemAvg: 34, chemDiff: 'Tough', math99: 53, math90: 27, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2024-04-09-m', year: 2024, month: 4, day: 9, slot: 1, session: 'Apr', sessionAvg: 75, dateLabel: '9 April 2024 Morning Slot', phy99: 81, phy90: 47, phyAvg: 42, phyDiff: 'Moderate', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 54, math90: 28, mathAvg: 22, mathDiff: 'Tough' },
+      { id: 'ps-2024-04-09-e', year: 2024, month: 4, day: 9, slot: 2, session: 'Apr', sessionAvg: 73, dateLabel: '9 April 2024 Evening Slot', phy99: 79, phy90: 45, phyAvg: 41, phyDiff: 'Moderate', chem99: 68, chem90: 38, chemAvg: 34, chemDiff: 'Tough', math99: 51, math90: 26, mathAvg: 21, mathDiff: 'Tough' },
+
+      { id: 'ps-2025-01-22-m', year: 2025, month: 1, day: 22, slot: 1, session: 'Jan', sessionAvg: 71, dateLabel: '22 January 2025 Morning Slot', phy99: 65, phy90: 37, phyAvg: 33, phyDiff: 'Tough', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 39, math90: 20, mathAvg: 16, mathDiff: 'Tough' },
+      { id: 'ps-2025-01-22-e', year: 2025, month: 1, day: 22, slot: 2, session: 'Jan', sessionAvg: 72, dateLabel: '22 January 2025 Evening Slot', phy99: 67, phy90: 38, phyAvg: 34, phyDiff: 'Tough', chem99: 71, chem90: 40, chemAvg: 35, chemDiff: 'Moderate', math99: 41, math90: 21, mathAvg: 17, mathDiff: 'Tough' },
+      { id: 'ps-2025-01-23-m', year: 2025, month: 1, day: 23, slot: 1, session: 'Jan', sessionAvg: 74, dateLabel: '23 January 2025 Morning Slot', phy99: 69, phy90: 40, phyAvg: 35, phyDiff: 'Tough', chem99: 75, chem90: 42, chemAvg: 38, chemDiff: 'Easy', math99: 48, math90: 25, mathAvg: 20, mathDiff: 'Moderate' },
+      { id: 'ps-2025-01-23-e', year: 2025, month: 1, day: 23, slot: 2, session: 'Jan', sessionAvg: 73, dateLabel: '23 January 2025 Evening Slot', phy99: 68, phy90: 39, phyAvg: 35, phyDiff: 'Tough', chem99: 73, chem90: 41, chemAvg: 37, chemDiff: 'Moderate', math99: 46, math90: 24, mathAvg: 19, mathDiff: 'Moderate' },
+      { id: 'ps-2025-01-24-m', year: 2025, month: 1, day: 24, slot: 1, session: 'Jan', sessionAvg: 77, dateLabel: '24 January 2025 Morning Slot', phy99: 82, phy90: 47, phyAvg: 42, phyDiff: 'Easy', chem99: 74, chem90: 42, chemAvg: 38, chemDiff: 'Easy', math99: 52, math90: 27, mathAvg: 22, mathDiff: 'Moderate' },
+      { id: 'ps-2025-01-24-e', year: 2025, month: 1, day: 24, slot: 2, session: 'Jan', sessionAvg: 79, dateLabel: '24 January 2025 Evening Slot', phy99: 85, phy90: 49, phyAvg: 44, phyDiff: 'Easy', chem99: 76, chem90: 43, chemAvg: 39, chemDiff: 'Easy', math99: 54, math90: 28, mathAvg: 23, mathDiff: 'Moderate' },
+      { id: 'ps-2025-01-28-m', year: 2025, month: 1, day: 28, slot: 1, session: 'Jan', sessionAvg: 68, dateLabel: '28 January 2025 Morning Slot', phy99: 68, phy90: 38, phyAvg: 34, phyDiff: 'Tough', chem99: 66, chem90: 37, chemAvg: 33, chemDiff: 'Tough', math99: 40, math90: 21, mathAvg: 17, mathDiff: 'Tough' },
+      { id: 'ps-2025-01-28-e', year: 2025, month: 1, day: 28, slot: 2, session: 'Jan', sessionAvg: 70, dateLabel: '28 January 2025 Evening Slot', phy99: 70, phy90: 39, phyAvg: 35, phyDiff: 'Tough', chem99: 68, chem90: 38, chemAvg: 34, chemDiff: 'Tough', math99: 43, math90: 22, mathAvg: 18, mathDiff: 'Tough' },
+      { id: 'ps-2025-04-02-m', year: 2025, month: 4, day: 2, slot: 1, session: 'Apr', sessionAvg: 75, dateLabel: '2 April 2025 Morning Slot', phy99: 74, phy90: 42, phyAvg: 38, phyDiff: 'Moderate', chem99: 58, chem90: 33, chemAvg: 29, chemDiff: 'Tough', math99: 56, math90: 29, mathAvg: 24, mathDiff: 'Moderate' },
+      { id: 'ps-2025-04-02-e', year: 2025, month: 4, day: 2, slot: 2, session: 'Apr', sessionAvg: 81, dateLabel: '2 April 2025 Evening Slot', phy99: 88, phy90: 51, phyAvg: 46, phyDiff: 'Easy', chem99: 64, chem90: 36, chemAvg: 32, chemDiff: 'Tough', math99: 68, math90: 36, mathAvg: 30, mathDiff: 'Easy' },
+      { id: 'ps-2025-04-03-m', year: 2025, month: 4, day: 3, slot: 1, session: 'Apr', sessionAvg: 77, dateLabel: '3 April 2025 Morning Slot', phy99: 80, phy90: 46, phyAvg: 41, phyDiff: 'Easy', chem99: 68, chem90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 54, math90: 28, mathAvg: 23, mathDiff: 'Moderate' },
+      { id: 'ps-2025-04-03-e', year: 2025, month: 4, day: 3, slot: 2, session: 'Apr', sessionAvg: 75, dateLabel: '3 April 2025 Evening Slot', phy99: 78, phy90: 44, phyAvg: 40, phyDiff: 'Moderate', chem99: 66, chem90: 37, chemAvg: 33, chemDiff: 'Moderate', math99: 50, math90: 26, mathAvg: 21, mathDiff: 'Tough' },
+      { id: 'ps-2025-04-04-m', year: 2025, month: 4, day: 4, slot: 1, session: 'Apr', sessionAvg: 74, dateLabel: '4 April 2025 Morning Slot', phy99: 77, phy90: 44, phyAvg: 39, phyDiff: 'Moderate', chem99: 67, chem90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 45, math90: 23, mathAvg: 19, mathDiff: 'Tough' },
+      { id: 'ps-2025-04-04-e', year: 2025, month: 4, day: 4, slot: 2, session: 'Apr', sessionAvg: 76, dateLabel: '4 April 2025 Evening Slot', phy99: 82, phy90: 47, phyAvg: 42, phyDiff: 'Easy', chem99: 69, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 42, math90: 22, mathAvg: 18, mathDiff: 'Tough' },
+      { id: 'ps-2025-04-07-m', year: 2025, month: 4, day: 7, slot: 1, session: 'Apr', sessionAvg: 78, dateLabel: '7 April 2025 Morning Slot', phy99: 81, phy90: 46, phyAvg: 42, phyDiff: 'Easy', chem99: 71, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 55, math90: 28, mathAvg: 23, mathDiff: 'Moderate' },
+      { id: 'ps-2025-04-07-e', year: 2025, month: 4, day: 7, slot: 2, session: 'Apr', sessionAvg: 76, dateLabel: '7 April 2025 Evening Slot', phy99: 78, phy90: 45, phyAvg: 40, phyDiff: 'Moderate', chem99: 69, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 51, math90: 26, mathAvg: 21, mathDiff: 'Tough' },
+      { id: 'ps-2025-04-08-m', year: 2025, month: 4, day: 8, slot: 1, session: 'Apr', sessionAvg: 76, dateLabel: '8 April 2025 Morning Slot', phy99: 77, phy90: 44, phyAvg: 40, phyDiff: 'Moderate', chem99: 68, chem90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 49, math90: 25, mathAvg: 21, mathDiff: 'Tough' },
+      { id: 'ps-2025-04-08-e', year: 2025, month: 4, day: 8, slot: 2, session: 'Apr', sessionAvg: 78, dateLabel: '8 April 2025 Evening Slot', phy99: 79, phy90: 45, phyAvg: 41, phyDiff: 'Moderate', chem99: 70, chem90: 40, chemAvg: 36, chemDiff: 'Moderate', math99: 52, math90: 27, mathAvg: 22, mathDiff: 'Moderate' },
+
+      { id: 'ps-2026-01-21-m', year: 2026, month: 1, day: 21, slot: 1, session: 'Jan', sessionAvg: 75, dateLabel: '21 January 2026 Morning Slot', phy99: 76, phy90: 44, phyAvg: 39, phyDiff: 'Easy', chem99: 68, phy90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 49, math90: 25, mathAvg: 21, mathDiff: 'Moderate' },
+      { id: 'ps-2026-01-21-e', year: 2026, month: 1, day: 21, slot: 2, session: 'Jan', sessionAvg: 73, dateLabel: '21 January 2026 Evening Slot', phy99: 74, phy90: 42, phyAvg: 38, phyDiff: 'Easy', chem99: 66, chem90: 37, chemAvg: 33, chemDiff: 'Moderate', math99: 46, math90: 24, mathAvg: 19, mathDiff: 'Moderate' },
+      { id: 'ps-2026-01-22-m', year: 2026, month: 1, day: 22, slot: 1, session: 'Jan', sessionAvg: 72, dateLabel: '22 January 2026 Morning Slot', phy99: 70, phy90: 40, phyAvg: 36, phyDiff: 'Moderate', chem99: 55, chem90: 31, chemAvg: 27, chemDiff: 'Tough', math99: 50, math90: 26, mathAvg: 21, mathDiff: 'Moderate' },
+      { id: 'ps-2026-01-22-e', year: 2026, month: 1, day: 22, slot: 2, session: 'Jan', sessionAvg: 70, dateLabel: '22 January 2026 Evening Slot', phy99: 74, phy90: 42, phyAvg: 38, phyDiff: 'Moderate', chem99: 59, chem90: 33, chemAvg: 29, chemDiff: 'Tough', math99: 38, math90: 20, mathAvg: 16, mathDiff: 'Tough' },
+      { id: 'ps-2026-01-23-m', year: 2026, month: 1, day: 23, slot: 1, session: 'Jan', sessionAvg: 72, dateLabel: '23 January 2026 Morning Slot', phy99: 71, phy90: 40, phyAvg: 36, phyDiff: 'Tough', chem99: 60, chem90: 34, chemAvg: 30, chemDiff: 'Tough', math99: 44, math90: 23, mathAvg: 19, mathDiff: 'Moderate' },
+      { id: 'ps-2026-01-23-e', year: 2026, month: 1, day: 23, slot: 2, session: 'Jan', sessionAvg: 71, dateLabel: '23 January 2026 Evening Slot', phy99: 72, phy90: 41, phyAvg: 37, phyDiff: 'Moderate', chem99: 62, chem90: 35, chemAvg: 31, chemDiff: 'Moderate', math99: 45, math90: 23, mathAvg: 19, mathDiff: 'Moderate' },
+      { id: 'ps-2026-01-24-m', year: 2026, month: 1, day: 24, slot: 1, session: 'Jan', sessionAvg: 74, dateLabel: '24 January 2026 Morning Slot', phy99: 75, phy90: 43, phyAvg: 38, phyDiff: 'Easy', chem99: 67, phy90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 48, math90: 25, mathAvg: 20, mathDiff: 'Moderate' },
+      { id: 'ps-2026-01-24-e', year: 2026, month: 1, day: 24, slot: 2, session: 'Jan', sessionAvg: 72, dateLabel: '24 January 2026 Evening Slot', phy99: 73, phy90: 42, phyAvg: 37, phyDiff: 'Moderate', chem99: 64, chem90: 36, chemAvg: 32, chemDiff: 'Tough', math99: 46, math90: 24, mathAvg: 19, mathDiff: 'Moderate' },
+      { id: 'ps-2026-04-02-m', year: 2026, month: 4, day: 2, slot: 1, session: 'Apr', sessionAvg: 77, dateLabel: '2 April 2026 Morning Slot', phy99: 79, phy90: 45, phyAvg: 40, phyDiff: 'Easy', chem99: 72, chem90: 40, chemAvg: 36, chemDiff: 'Easy', math99: 50, math90: 26, mathAvg: 21, mathDiff: 'Moderate' },
+      { id: 'ps-2026-04-02-e', year: 2026, month: 4, day: 2, slot: 2, session: 'Apr', sessionAvg: 76, dateLabel: '2 April 2026 Evening Slot', phy99: 77, phy90: 44, phyAvg: 39, phyDiff: 'Moderate', chem99: 70, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 47, math90: 24, mathAvg: 20, mathDiff: 'Tough' },
+      { id: 'ps-2026-04-04-m', year: 2026, month: 4, day: 4, slot: 1, session: 'Apr', sessionAvg: 78, dateLabel: '4 April 2026 Morning Slot', phy99: 80, phy90: 46, phyAvg: 41, phyDiff: 'Easy', chem99: 76, chem90: 43, chemAvg: 39, chemDiff: 'Easy', math99: 42, math90: 22, mathAvg: 18, mathDiff: 'Tough' },
+      { id: 'ps-2026-04-04-e', year: 2026, month: 4, day: 4, slot: 2, session: 'Apr', sessionAvg: 77, dateLabel: '4 April 2026 Evening Slot', phy99: 78, phy90: 45, phyAvg: 40, phyDiff: 'Moderate', chem99: 72, chem90: 41, chemAvg: 37, chemDiff: 'Moderate', math99: 45, math90: 23, mathAvg: 19, mathDiff: 'Tough' },
+      { id: 'ps-2026-04-06-m', year: 2026, month: 4, day: 6, slot: 1, session: 'Apr', sessionAvg: 75, dateLabel: '6 April 2026 Morning Slot', phy99: 70, phy90: 40, phyAvg: 35, phyDiff: 'Tough', chem99: 65, chem90: 37, chemAvg: 33, chemDiff: 'Moderate', math99: 54, math90: 28, mathAvg: 23, mathDiff: 'Easy' },
+      { id: 'ps-2026-04-06-e', year: 2026, month: 4, day: 6, slot: 2, session: 'Apr', sessionAvg: 81, dateLabel: '6 April 2026 Evening Slot', phy99: 83, phy90: 48, phyAvg: 43, phyDiff: 'Easy', chem99: 73, chem90: 41, chemAvg: 37, chemDiff: 'Easy', math99: 56, math90: 29, mathAvg: 24, mathDiff: 'Easy' },
+      { id: 'ps-2026-04-07-m', year: 2026, month: 4, day: 7, slot: 1, session: 'Apr', sessionAvg: 76, dateLabel: '7 April 2026 Morning Slot', phy99: 75, phy90: 43, phyAvg: 38, phyDiff: 'Moderate', chem99: 69, chem90: 39, chemAvg: 35, chemDiff: 'Moderate', math99: 51, math90: 26, mathAvg: 22, mathDiff: 'Moderate' },
+      { id: 'ps-2026-04-07-e', year: 2026, month: 4, day: 7, slot: 2, session: 'Apr', sessionAvg: 74, dateLabel: '7 April 2026 Evening Slot', phy99: 72, phy90: 41, phyAvg: 37, phyDiff: 'Tough', chem99: 67, chem90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 49, math90: 25, mathAvg: 21, mathDiff: 'Tough' },
+      { id: 'ps-2026-04-08-m', year: 2026, month: 4, day: 8, slot: 1, session: 'Apr', sessionAvg: 75, dateLabel: '8 April 2026 Morning Slot', phy99: 73, phy90: 42, phyAvg: 37, phyDiff: 'Moderate', chem99: 68, phy90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 50, math90: 26, mathAvg: 21, mathDiff: 'Tough' },
+      { id: 'ps-2026-04-08-e', year: 2026, month: 4, day: 8, slot: 2, session: 'Apr', sessionAvg: 76, dateLabel: '8 April 2026 Evening Slot', phy99: 67, phy90: 39, phyAvg: 34, phyDiff: 'Tough', chem99: 67, chem90: 38, chemAvg: 34, chemDiff: 'Moderate', math99: 48, math90: 25, mathAvg: 20, mathDiff: 'Tough' }
+    ].sort((a, b) => (b.year - a.year) || (b.month - a.month) || (b.day - a.day) || (b.slot - a.slot));
+
+    // Official General (UR) qualifying cutoff percentiles (2022–2026)
+    const GENERAL_CUTOFF_PERCENTILES = {
+      2022: 88.4121383,
+      2023: 90.7788642,
+      2024: 93.2362181,
+      2025: 93.1023262,
+      2026: 93.4123549
+    };
+
+    const STORAGE_KEYS = {
+      attempted: 'jee_main_shifts_v1',
+      checklist: 'jee_main_checklist_v1',
+      target: 'jee_checklist_target_v1',
+      buffer: 'jee_checklist_buffer_v1',
+      practiceDone: 'jee_main_practice_done_v1'
+    };
+
+    const DEFAULT_TARGET = 180;
+    const DEFAULT_BUFFER = 0;
+
+    // =========================================================================
+    // 2. STATE & STORAGE HELPERS
+    // =========================================================================
+    const state = {
+      activeView: 'selector',
+      yearFilter: 'All',
+      diffFilter: 'All',
+      currentShiftId: '2024-04-06-s1',
+      modalShiftId: null,
+      attemptedSearch: '',
+      attemptedGoalFilter: 'all',
+      checklistSubject: 'Chemistry',
+      checklistHideSkipped: false,
+      checklistOnlyDoing: false,
+      practiceSubject: 'Physics',
+      practiceYearFilter: 'All',
+      practiceDiffFilter: 'All',
+      currentPracticeShiftId: PRACTICE_SHIFTS_2022_2026[0].id,
+      showPastPractice: false,
+      targetMarks: DEFAULT_TARGET,
+      bufferMarks: DEFAULT_BUFFER,
+      isShuffling: false,
+      isPracticeShuffling: false,
+      attempted: {},
+      checklist: {},
+      practiceDone: {}
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getShiftById(id) {
+      return SHIFTS_DATA.find((s) => s.id === id) || null;
+    }
+
+    function getPracticeShiftById(id) {
+      return PRACTICE_SHIFTS_2022_2026.find((s) => s.id === id) || null;
+    }
+
+    function getGeneralCutoffPercentile(year) {
+      const val = GENERAL_CUTOFF_PERCENTILES[year];
+      return typeof val === 'number' ? val : null;
+    }
+
+    function formatCutoffPercentile(val) {
+      if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
+      return `${Number(val).toFixed(2)} %ile`;
+    }
+
+    function getEffectiveTarget() {
+      const t = Math.min(250, Math.max(120, Number(state.targetMarks) || DEFAULT_TARGET));
+      const b = Math.min(50, Math.max(0, Number(state.bufferMarks) || 0));
+      return t + b;
+    }
+
+    function loadJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch (err) {
+        console.error(`Failed to read ${key} from localStorage:`, err);
+        return fallback;
+      }
+    }
+
+    function saveJsonStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (err) {
+        console.error(`Failed to write ${key} to localStorage:`, err);
+        showToast('Could not save state to localStorage.', 'error');
+      }
+    }
+
+    let toastTimeout = null;
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const box = document.getElementById('toast-box');
+      const msg = document.getElementById('toast-message');
+      if (!container || !box || !msg) return;
+
+      msg.textContent = message;
+      box.className =
+        'rounded-xl px-4 py-2.5 text-xs sm:text-sm border bg-[#191A1A] text-[#F3F4F4] flex items-center justify-between gap-3 ' +
+        (type === 'error'
+          ? 'border-red-500/60 text-red-200'
+          : type === 'warn'
+          ? 'border-amber-500/50 text-amber-200'
+          : 'border-[#2A2C2C] text-[#F3F4F4]');
+
+      container.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        hideToast();
+      }, 3600);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-container')?.classList.add('hidden');
+    }
+
+    function populateTargetAndBufferSelects() {
+      const targetSelect = document.getElementById('selector-target-select');
+      const bufferSelect = document.getElementById('selector-buffer-select');
+
+      if (targetSelect) {
+        const targets = [120, 140, 150, 160, 170, 180, 190, 200, 210, 220, 240, 250];
+        if (!targets.includes(state.targetMarks)) targets.push(state.targetMarks);
+        targets.sort((a, b) => a - b);
+        targetSelect.innerHTML = targets
+          .map((t) => `<option value="${t}" ${Number(state.targetMarks) === t ? 'selected' : ''}>${t}</option>`)
+          .join('');
+      }
+
+      if (bufferSelect) {
+        const buffers = [0, 5, 10, 15, 20, 25, 30, 40, 50];
+        if (!buffers.includes(state.bufferMarks)) buffers.push(state.bufferMarks);
+        buffers.sort((a, b) => a - b);
+        bufferSelect.innerHTML = buffers
+          .map((b) => `<option value="${b}" ${Number(state.bufferMarks) === b ? 'selected' : ''}>+${b}</option>`)
+          .join('');
+      }
+
+      const effVal = document.getElementById('selector-effective-target-val');
+      if (effVal) {
+        effVal.textContent = `${getEffectiveTarget()} / 300`;
+      }
+    }
+
+    function setChecklistTargetMarks(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return;
+      state.targetMarks = Math.min(250, Math.max(120, Math.round(num)));
+      saveJsonStorage(STORAGE_KEYS.target, state.targetMarks);
+      populateTargetAndBufferSelects();
+      updateHeaderStats();
+      renderActiveShiftCard(false);
+      renderAttemptedView();
+      renderChecklistView();
+    }
+
+    function setChecklistBufferMarks(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return;
+      state.bufferMarks = Math.min(50, Math.max(0, Math.round(num)));
+      saveJsonStorage(STORAGE_KEYS.buffer, state.bufferMarks);
+      populateTargetAndBufferSelects();
+      updateHeaderStats();
+      renderActiveShiftCard(false);
+      renderAttemptedView();
+      renderChecklistView();
+    }
+
+    function updateHeaderStats() {
+      const effectiveTarget = getEffectiveTarget();
+
+      const entries = Object.entries(state.attempted).filter(([id]) => Boolean(getShiftById(id)));
+      const badge = document.getElementById('attempted-count-badge');
+      if (badge) badge.textContent = String(entries.length);
+
+      const pracBadge = document.getElementById('practice-done-badge');
+      if (pracBadge) {
+        const pracTotal = Object.keys(state.practiceDone).filter((k) => Boolean(state.practiceDone[k])).length;
+        pracBadge.textContent = String(pracTotal);
+      }
+
+      const scored = entries
+        .map(([, rec]) => rec?.score)
+        .filter((s) => s !== null && s !== undefined && s !== '');
+      const avg = scored.length > 0
+        ? Math.round(scored.reduce((a, b) => a + Number(b), 0) / scored.length)
+        : null;
+      const best = scored.length > 0
+        ? Math.max(...scored.map((s) => Number(s)))
+        : null;
+
+      const avgBestEl = document.getElementById('goal-avg-best-stat');
+      if (avgBestEl) {
+        avgBestEl.textContent = `Avg: ${avg !== null ? avg : '—'} | Best: ${best !== null ? best : '—'}`;
+      }
+
+      const targetSetEl = document.getElementById('goal-target-set-stat');
+      if (targetSetEl) {
+        targetSetEl.textContent = `Target: ${effectiveTarget}`;
+      }
+    }
+
+    // =========================================================================
+    // 3. VIEW SWITCHING
+    // =========================================================================
+    function switchView(viewName) {
+      const valid = ['selector', 'attempted', 'checklist', 'practice'].includes(viewName) ? viewName : 'selector';
+      state.activeView = valid;
+
+      document.getElementById('view-selector')?.classList.toggle('hidden', valid !== 'selector');
+      document.getElementById('view-attempted')?.classList.toggle('hidden', valid !== 'attempted');
+      document.getElementById('view-checklist')?.classList.toggle('hidden', valid !== 'checklist');
+      document.getElementById('view-practice')?.classList.toggle('hidden', valid !== 'practice');
+
+      const tabMap = {
+        selector: document.getElementById('tab-selector'),
+        attempted: document.getElementById('tab-attempted'),
+        checklist: document.getElementById('tab-checklist'),
+        practice: document.getElementById('tab-practice'),
+      };
+
+      Object.entries(tabMap).forEach(([key, btn]) => {
+        if (!btn) return;
+        const active = key === valid;
+        btn.setAttribute('aria-selected', String(active));
+        if (active) {
+          btn.classList.add('bg-[#2b59c3]', 'text-[#F3F4F4]');
+          btn.classList.remove('text-[#8A8F8E]', 'hover:text-[#F3F4F4]');
+        } else {
+          btn.classList.remove('bg-[#2b59c3]', 'text-[#F3F4F4]');
+          btn.classList.add('text-[#8A8F8E]', 'hover:text-[#F3F4F4]');
+        }
+      });
+
+      if (valid === 'attempted') {
+        renderAttemptedView();
+      } else if (valid === 'checklist') {
+        renderChecklistView();
+      } else if (valid === 'practice') {
+        renderPracticeView();
+      } else {
+        populateTargetAndBufferSelects();
+        updatePoolCounter();
+        renderActiveShiftCard(false);
+        renderFilteredGrid();
+      }
+    }
+
+    // =========================================================================
+    // 4. SHIFT SELECTOR & ATTEMPTED LOGIC
+    // =========================================================================
+    function getBaseFilteredShifts() {
+      return SHIFTS_DATA.filter((s) => {
+        const yearMatch = state.yearFilter === 'All' || String(s.year) === String(state.yearFilter);
+        const diffMatch = state.diffFilter === 'All' || s.difficulty === state.diffFilter;
+        return yearMatch && diffMatch;
+      });
+    }
+
+    function getMatchingShifts() {
+      const basePool = getBaseFilteredShifts();
+      const undonePool = basePool.filter((s) => !state.attempted[s.id]);
+      return undonePool.length > 0 ? undonePool : basePool;
+    }
+
+    function updatePoolCounter() {
+      const summary = document.getElementById('filtered-list-summary');
+      const pool = getMatchingShifts();
+      if (summary) {
+        summary.textContent = `Showing ${pool.length} of ${SHIFTS_DATA.length} shifts`;
+      }
+    }
+
+    function setYearFilter(yr) {
+      state.yearFilter = yr;
+      document.querySelectorAll('.year-btn').forEach((btn) => {
+        const active = String(btn.dataset.year) === String(yr);
+        btn.className = `year-btn py-2 px-2 rounded-lg text-xs font-medium transition cursor-pointer ${
+          active ? 'bg-[#2b59c3] text-[#F3F4F4]' : 'text-[#8A8F8E] hover:text-[#F3F4F4]'
+        }`;
+      });
+      updatePoolCounter();
+      renderFilteredGrid();
+    }
+
+    function setDiffFilter(diff) {
+      state.diffFilter = diff;
+      document.querySelectorAll('.diff-btn').forEach((btn) => {
+        const active = btn.dataset.diff === diff;
+        btn.className = `diff-btn py-2 px-2 rounded-lg text-xs font-medium transition cursor-pointer ${
+          active ? 'bg-[#2b59c3] text-[#F3F4F4]' : 'text-[#8A8F8E] hover:text-[#F3F4F4]'
+        }`;
+      });
+      updatePoolCounter();
+      renderFilteredGrid();
+    }
+
+    function pickRandomShift() {
+      if (state.isShuffling) return;
+      const pool = getMatchingShifts();
+      if (pool.length === 0) {
+        showToast('No shifts match your year or difficulty filters.', 'warn');
+        return;
+      }
+
+      state.isShuffling = true;
+      const container = document.getElementById('active-shift-container');
+      let ticks = 0;
+      const interval = setInterval(() => {
+        const tempShift = pool[Math.floor(Math.random() * pool.length)];
+        state.currentShiftId = tempShift.id;
+        renderActiveShiftCard(true);
+        ticks += 1;
+        if (ticks >= 7) {
+          clearInterval(interval);
+          const finalShift = pool[Math.floor(Math.random() * pool.length)];
+          state.currentShiftId = finalShift.id;
+          state.isShuffling = false;
+          if (container) container.classList.remove('opacity-75');
+          renderActiveShiftCard(false);
+        }
+      }, 65);
+    }
+
+    function selectShiftById(id) {
+      if (!getShiftById(id)) return;
+      state.currentShiftId = id;
+      renderActiveShiftCard(false);
+      renderFilteredGrid();
+      document.getElementById('active-shift-container')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function getDiffBadgeClasses(diff) {
+      if (diff === 'Easy') return 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30';
+      if (diff === 'Moderate') return 'bg-amber-500/10 text-amber-300 border-amber-500/30';
+      return 'bg-rose-500/10 text-rose-300 border-rose-500/30';
+    }
+
+    function renderActiveShiftCard(isRolling = false) {
+      const container = document.getElementById('active-shift-container');
+      if (!container) return;
+
+      const shift = getShiftById(state.currentShiftId) || SHIFTS_DATA[0];
+      if (!shift) return;
+
+      container.classList.toggle('opacity-75', Boolean(isRolling));
+
+      const effectiveTarget = getEffectiveTarget();
+      const attempt = state.attempted[shift.id] || null;
+      const isDone = Boolean(attempt);
+      const diffFromGoal = shift.cutoff99 - effectiveTarget;
+      const diffLabel = diffFromGoal >= 0 ? `${diffFromGoal} pts above ${effectiveTarget} goal` : `${Math.abs(diffFromGoal)} pts below ${effectiveTarget} goal`;
+      const generalCutoffPct = getGeneralCutoffPercentile(shift.year);
+
+      const pWidth = Math.min(100, Math.max(8, Math.round((shift.subj99.p / 100) * 100)));
+      const cWidth = Math.min(100, Math.max(8, Math.round((shift.subj99.c / 100) * 100)));
+      const mWidth = Math.min(100, Math.max(8, Math.round((shift.subj99.m / 100) * 100)));
+
+      const existingScoreVal = attempt && attempt.score !== null && attempt.score !== undefined ? attempt.score : '';
+      const existingNoteVal = attempt && attempt.userNote ? attempt.userNote : '';
+
+      container.innerHTML = `
+        <article class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-6 space-y-5">
+          <div class="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs px-2.5 py-0.5 rounded-md bg-[#2b59c3]/20 border border-[#2b59c3]/50 text-[#8ab4f8]">
+                  JEE Main ${shift.year}
+                </span>
+                <span class="text-xs px-2.5 py-0.5 rounded-md border ${getDiffBadgeClasses(shift.difficulty)}">
+                  ${escapeHtml(shift.difficulty)}
+                </span>
+                <span class="text-xs px-2.5 py-0.5 rounded-md bg-[#141515] border border-[#2A2C2C] text-[#8A8F8E]">
+                  ${escapeHtml(shift.tag)}
+                </span>
+                ${
+                  isDone
+                    ? `<span class="text-xs px-2.5 py-0.5 rounded-md bg-[#2b59c3] text-[#F3F4F4]">Attempted${attempt.score !== null && attempt.score !== undefined ? ` · ${escapeHtml(attempt.score)}/300` : ''}</span>`
+                    : ''
+                }
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-[#F3F4F4]">${escapeHtml(shift.dateLabel)}</h2>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 shrink-0">
+              <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl px-3.5 py-2.5 min-w-[104px]">
+                <div class="text-[11px] uppercase text-[#8A8F8E]">99 %ILE</div>
+                <div class="text-lg sm:text-xl font-bold text-[#8ab4f8] mt-0.5">${shift.cutoff99}</div>
+                <div class="text-[10px] text-[#8A8F8E] truncate">${escapeHtml(diffLabel)}</div>
+              </div>
+              <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl px-3.5 py-2.5 min-w-[116px]">
+                <div class="text-[11px] uppercase text-[#8A8F8E]">GENERAL CUTOFF</div>
+                <div class="text-lg sm:text-xl font-bold text-[#F3F4F4] mt-0.5">${escapeHtml(formatCutoffPercentile(generalCutoffPct))}</div>
+                <div class="text-[10px] text-[#8A8F8E]">Cutoff marks: ${shift.cutoff90}</div>
+              </div>
+              <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl px-3.5 py-2.5 min-w-[92px]">
+                <div class="text-[11px] uppercase text-[#8A8F8E]">${escapeHtml(shift.sessionAvgLabel)}</div>
+                <div class="text-lg sm:text-xl font-bold text-[#F3F4F4] mt-0.5">${shift.sessionAvg}</div>
+                <div class="text-[10px] text-[#8A8F8E]">Session average</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-[#2A2C2C]"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div class="lg:col-span-7 bg-[#141515] border border-[#2A2C2C] rounded-xl p-4 flex flex-col justify-between space-y-3.5">
+              <div class="text-xs uppercase tracking-wider text-[#8A8F8E]">
+                Subject 99 Percentile Benchmarks
+              </div>
+
+              <div class="space-y-3">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-[#F3F4F4]">Physics</span>
+                    <span class="font-bold text-[#8ab4f8]">${shift.subj99.p}</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-[#2A2C2C] overflow-hidden">
+                    <div class="h-full rounded-full bg-[#38bdf8]" style="width: ${pWidth}%"></div>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-[#F3F4F4]">Chemistry</span>
+                    <span class="font-bold text-purple-300">${shift.subj99.c}</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-[#2A2C2C] overflow-hidden">
+                    <div class="h-full rounded-full bg-purple-400" style="width: ${cWidth}%"></div>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-[#F3F4F4]">Maths</span>
+                    <span class="font-bold text-amber-300">${shift.subj99.m}</span>
+                  </div>
+                  <div class="h-2 w-full rounded-full bg-[#2A2C2C] overflow-hidden">
+                    <div class="h-full rounded-full bg-amber-400" style="width: ${mWidth}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+              <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl p-4 flex flex-col justify-between">
+                <div class="text-xs uppercase text-[#8A8F8E]">Hard Qs</div>
+                <div class="text-xl sm:text-2xl font-bold text-rose-400 my-1">${escapeHtml(shift.hardQs)}</div>
+                <div class="text-[11px] text-[#8A8F8E]">High-difficulty count</div>
+              </div>
+
+              <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl p-4 flex flex-col justify-between">
+                <div class="text-xs uppercase text-[#8A8F8E]">Critical Concepts</div>
+                <div class="text-xl sm:text-2xl font-bold text-[#8ab4f8] my-1">${shift.criticalConcepts}</div>
+                <div class="text-[11px] text-[#8A8F8E]">Key concept checkpoints</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-[#2A2C2C] flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+            <input
+              id="inline-score-${shift.id}"
+              type="number"
+              min="-75"
+              max="300"
+              value="${escapeHtml(existingScoreVal)}"
+              placeholder="Your score / 300"
+              class="w-full lg:w-44 bg-[#141515] border border-[#2A2C2C] text-[#F3F4F4] placeholder-[#8A8F8E] text-xs sm:text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#2b59c3]"
+            />
+            <input
+              id="inline-note-${shift.id}"
+              type="text"
+              value="${escapeHtml(existingNoteVal)}"
+              placeholder="Quick note (optional)"
+              class="flex-1 bg-[#141515] border border-[#2A2C2C] text-[#F3F4F4] placeholder-[#8A8F8E] text-xs sm:text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#2b59c3]"
+            />
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="openMarkDoneModal('${shift.id}')"
+                class="px-3.5 py-2.5 rounded-xl bg-[#141515] hover:bg-[#222424] text-[#F3F4F4] border border-[#2A2C2C] text-xs sm:text-sm font-medium transition cursor-pointer whitespace-nowrap"
+              >
+                Log Score &amp; Notes
+              </button>
+              <button
+                type="button"
+                onclick="inlineQuickMarkDone('${shift.id}')"
+                class="px-4 py-2.5 rounded-xl bg-[#2b59c3] hover:bg-[#3468df] text-[#F3F4F4] text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap"
+              >
+                ${isDone ? 'Update Done' : 'Quick Mark Done'}
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderFilteredGrid() {
+      const grid = document.getElementById('filtered-shifts-grid');
+      if (!grid) return;
+
+      const matching = getMatchingShifts();
+      if (matching.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-[#141515] border border-[#2A2C2C] rounded-xl p-6 text-center space-y-2">
+            <p class="text-sm text-[#F3F4F4]">No matching papers in current filter.</p>
+            <p class="text-xs text-[#8A8F8E]">Change Year or Difficulty to view other shifts.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = matching
+        .map((s) => {
+          const isActive = String(s.id) === String(state.currentShiftId);
+          const isDone = Boolean(state.attempted[s.id]);
+          return `
+            <button
+              type="button"
+              data-shift-id="${escapeHtml(s.id)}"
+              onclick="selectShiftById('${s.id}')"
+              class="pool-shift-card text-left p-3.5 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-2 ${
+                isActive
+                  ? 'bg-[#2b59c3]/20 border-[#2b59c3] ring-1 ring-[#8ab4f8]/40'
+                  : 'bg-[#141515] hover:bg-[#1c1e1e] border-[#2A2C2C]'
+              }"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs px-2 py-0.5 rounded bg-[#191A1A] border border-[#2A2C2C] text-[#8A8F8E]">${s.year}</span>
+                <span class="text-xs px-2 py-0.5 rounded border ${getDiffBadgeClasses(s.difficulty)}">${escapeHtml(s.difficulty)}</span>
+              </div>
+              <div class="font-bold text-xs sm:text-sm text-[#F3F4F4]">${escapeHtml(s.dateLabel)}</div>
+              <div class="flex items-center justify-between text-[11px] text-[#8A8F8E] pt-1 border-t border-[#2A2C2C]">
+                <span>99%ile: <strong class="text-[#8ab4f8]">${s.cutoff99}</strong></span>
+                <span>${isDone ? '✓ Done' : escapeHtml(s.tag)}</span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    function openMarkDoneModal(shiftId) {
+      const shift = getShiftById(shiftId);
+      if (!shift) return;
+
+      state.modalShiftId = shiftId;
+      const attempt = state.attempted[shiftId] || null;
+      const inlineScore = document.getElementById(`inline-score-${shiftId}`)?.value?.trim() ?? '';
+      const inlineNote = document.getElementById(`inline-note-${shiftId}`)?.value?.trim() ?? '';
+
+      document.getElementById('modal-shift-title').textContent = shift.dateLabel;
+      document.getElementById('modal-shift-subtitle').textContent =
+        `JEE Main ${shift.year} · ${shift.difficulty} · 99%ile Cutoff: ${shift.cutoff99}`;
+
+      const scoreInput = document.getElementById('modal-score-input');
+      const noteInput = document.getElementById('modal-note-input');
+      if (scoreInput) {
+        scoreInput.value = inlineScore !== '' ? inlineScore : (attempt?.score ?? '');
+      }
+      if (noteInput) {
+        noteInput.value = inlineNote !== '' ? inlineNote : (attempt?.userNote ?? '');
+      }
+
+      const undoSlot = document.getElementById('modal-undo-slot');
+      if (undoSlot) {
+        undoSlot.innerHTML = attempt
+          ? `<button type="button" onclick="undoShiftDone('${shiftId}'); closeMarkDoneModal();" class="px-3 py-2 rounded-xl bg-[#141515] hover:bg-[#222424] text-rose-300 border border-[#2A2C2C] text-xs font-medium cursor-pointer">Unmark Done</button>`
+          : '';
+      }
+
+      updateModalGoalDelta();
+      document.getElementById('mark-done-modal')?.classList.remove('hidden');
+    }
+
+    function closeMarkDoneModal() {
+      state.modalShiftId = null;
+      document.getElementById('mark-done-modal')?.classList.add('hidden');
+    }
+
+    function updateModalGoalDelta() {
+      const deltaEl = document.getElementById('modal-goal-delta');
+      const scoreVal = document.getElementById('modal-score-input')?.value?.trim() ?? '';
+      if (!deltaEl) return;
+      if (scoreVal === '') {
+        deltaEl.textContent = `Target: ${getEffectiveTarget()}`;
+        return;
+      }
+      const num = Number(scoreVal);
+      if (Number.isNaN(num)) {
+        deltaEl.textContent = 'Invalid score';
+        return;
+      }
+      const diff = num - getEffectiveTarget();
+      deltaEl.textContent = diff >= 0 ? `+${diff} vs target` : `${diff} vs target`;
+    }
+
+    function saveMarkDoneModal() {
+      const id = state.modalShiftId;
+      const shift = getShiftById(id);
+      if (!shift) return;
+
+      const rawScore = document.getElementById('modal-score-input')?.value?.trim() ?? '';
+      const rawNote = document.getElementById('modal-note-input')?.value?.trim() ?? '';
+
+      let parsedScore = null;
+      if (rawScore !== '') {
+        const num = Number(rawScore);
+        if (Number.isNaN(num) || num < -75 || num > 300) {
+          showToast('Score must be between -75 and 300.', 'warn');
+          return;
+        }
+        parsedScore = num;
+      }
+
+      const existing = state.attempted[id] || {};
+      state.attempted[id] = {
+        completedAt: existing.completedAt || new Date().toISOString(),
+        score: parsedScore,
+        userNote: rawNote,
+      };
+
+      saveJsonStorage(STORAGE_KEYS.attempted, state.attempted);
+      updateHeaderStats();
+      updatePoolCounter();
+      populateManualSelect();
+      renderActiveShiftCard(false);
+      renderFilteredGrid();
+      renderAttemptedView();
+      closeMarkDoneModal();
+      showToast(`Saved attempt for "${shift.dateLabel}".`, 'success');
+    }
+
+    function populateManualSelect() {
+      const select = document.getElementById('manual-shift-select');
+      if (!select) return;
+
+      const currentVal = select.value;
+      select.innerHTML = SHIFTS_DATA.map(
+        (s) =>
+          `<option value="${escapeHtml(s.id)}">${escapeHtml(s.dateLabel)} (${s.year} · ${escapeHtml(s.difficulty)})</option>`
+      ).join('');
+
+      if (currentVal && SHIFTS_DATA.some((s) => s.id === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function inlineQuickMarkDone(shiftId) {
+      const shift = getShiftById(shiftId);
+      if (!shift) return;
+
+      const rawScore = document.getElementById(`inline-score-${shiftId}`)?.value?.trim() ?? '';
+      const rawNote = document.getElementById(`inline-note-${shiftId}`)?.value?.trim() ?? '';
+
+      let parsedScore = null;
+      if (rawScore !== '') {
+        const num = Number(rawScore);
+        if (Number.isNaN(num) || num < -75 || num > 300) {
+          showToast('Score must be between -75 and 300.', 'warn');
+          return;
+        }
+        parsedScore = num;
+      }
+
+      const existing = state.attempted[shiftId] || {};
+      state.attempted[shiftId] = {
+        completedAt: existing.completedAt || new Date().toISOString(),
+        score: parsedScore,
+        userNote: rawNote,
+      };
+
+      saveJsonStorage(STORAGE_KEYS.attempted, state.attempted);
+      updateHeaderStats();
+      updatePoolCounter();
+      populateManualSelect();
+      renderActiveShiftCard(false);
+      renderFilteredGrid();
+      renderAttemptedView();
+      showToast(`Marked "${shift.dateLabel}" as done.`, 'info');
+    }
+
+    function manualMarkDone() {
+      const select = document.getElementById('manual-shift-select');
+      const scoreInput = document.getElementById('manual-score-input');
+      if (!select) return;
+
+      const shiftId = select.value;
+      const shift = getShiftById(shiftId);
+      if (!shift) return;
+
+      const rawScore = scoreInput?.value?.trim() ?? '';
+      let parsedScore = null;
+      if (rawScore !== '') {
+        const num = Number(rawScore);
+        if (Number.isNaN(num) || num < -75 || num > 300) {
+          showToast('Score must be between -75 and 300.', 'warn');
+          return;
+        }
+        parsedScore = num;
+      }
+
+      const existing = state.attempted[shiftId] || {};
+      state.attempted[shiftId] = {
+        completedAt: existing.completedAt || new Date().toISOString(),
+        score: parsedScore,
+        userNote: existing.userNote || '',
+      };
+
+      if (scoreInput) scoreInput.value = '';
+      saveJsonStorage(STORAGE_KEYS.attempted, state.attempted);
+      updateHeaderStats();
+      updatePoolCounter();
+      renderActiveShiftCard(false);
+      renderFilteredGrid();
+      renderAttemptedView();
+      showToast(`Added "${shift.dateLabel}" to Attempted.`, 'info');
+    }
+
+    function undoShiftDone(shiftId) {
+      const shift = getShiftById(shiftId);
+      if (!state.attempted[shiftId]) return;
+
+      delete state.attempted[shiftId];
+      saveJsonStorage(STORAGE_KEYS.attempted, state.attempted);
+      updateHeaderStats();
+      updatePoolCounter();
+      renderActiveShiftCard(false);
+      renderFilteredGrid();
+      renderAttemptedView();
+      if (shift) {
+        showToast(`Removed "${shift.dateLabel}" from attempted shifts.`, 'info');
+      }
+    }
+
+    function setAttemptedSearch(val) {
+      state.attemptedSearch = String(val ?? '');
+      renderAttemptedView();
+    }
+
+    function setAttemptedGoalFilter(mode) {
+      if (!['all', 'hit', 'below'].includes(mode)) return;
+      state.attemptedGoalFilter = mode;
+      document.querySelectorAll('.goal-filter-btn').forEach((btn) => {
+        const active = btn.dataset.goalfilter === mode;
+        btn.className = `goal-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+          active ? 'bg-[#2b59c3] text-[#F3F4F4]' : 'text-[#8A8F8E] hover:text-[#F3F4F4]'
+        }`;
+      });
+      renderAttemptedView();
+    }
+
+    function confirmResetAll() {
+      document.getElementById('reset-confirm-banner')?.classList.remove('hidden');
+    }
+
+    function cancelResetAll() {
+      document.getElementById('reset-confirm-banner')?.classList.add('hidden');
+    }
+
+    function executeResetAll() {
+      state.attempted = {};
+      saveJsonStorage(STORAGE_KEYS.attempted, state.attempted);
+      cancelResetAll();
+      updateHeaderStats();
+      updatePoolCounter();
+      populateManualSelect();
+      renderActiveShiftCard(false);
+      renderFilteredGrid();
+      renderAttemptedView();
+      showToast('Cleared all attempted shifts.', 'info');
+    }
+
+    function renderAttemptedView() {
+      const effectiveTarget = getEffectiveTarget();
+      const allEntries = Object.entries(state.attempted)
+        .map(([id, rec]) => ({ shift: getShiftById(id), rec }))
+        .filter((item) => Boolean(item.shift));
+
+      const scored = allEntries
+        .map((x) => x.rec?.score)
+        .filter((s) => s !== null && s !== undefined && s !== '');
+      const hits = scored.filter((s) => Number(s) >= effectiveTarget).length;
+      const avg = scored.length > 0
+        ? Math.round(scored.reduce((a, b) => a + Number(b), 0) / scored.length)
+        : null;
+      const best = scored.length > 0
+        ? Math.max(...scored.map((s) => Number(s)))
+        : null;
+
+      const statsGrid = document.getElementById('attempted-stats-grid');
+      if (statsGrid) {
+        statsGrid.innerHTML = `
+          <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4">
+            <div class="text-xs text-[#8A8F8E]">Completed Shifts</div>
+            <div class="text-2xl font-bold text-[#F3F4F4] mt-1">${allEntries.length} / ${SHIFTS_DATA.length}</div>
+          </div>
+          <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4">
+            <div class="text-xs text-[#8A8F8E]">Goal Hits (≥${effectiveTarget})</div>
+            <div class="text-2xl font-bold text-[#8ab4f8] mt-1">${hits} / ${scored.length}</div>
+          </div>
+          <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4">
+            <div class="text-xs text-[#8A8F8E]">Average Score</div>
+            <div class="text-2xl font-bold text-[#F3F4F4] mt-1">${avg !== null ? `${avg}/300` : '—'}</div>
+          </div>
+          <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4">
+            <div class="text-xs text-[#8A8F8E]">Best Score</div>
+            <div class="text-2xl font-bold text-[#F3F4F4] mt-1">${best !== null ? `${best}/300` : '—'}</div>
+          </div>
+        `;
+      }
+
+      const query = String(state.attemptedSearch || '').trim().toLowerCase();
+      const filtered = allEntries.filter(({ shift, rec }) => {
+        const scoreNum = rec?.score !== null && rec?.score !== undefined && rec?.score !== '' ? Number(rec.score) : null;
+        if (state.attemptedGoalFilter === 'hit' && (scoreNum === null || scoreNum < effectiveTarget)) return false;
+        if (state.attemptedGoalFilter === 'below' && (scoreNum === null || scoreNum >= effectiveTarget)) return false;
+        if (!query) return true;
+        const hay = `${shift.dateLabel} ${shift.year} ${shift.difficulty} ${shift.tag} ${rec?.userNote || ''}`.toLowerCase();
+        return hay.includes(query);
+      });
+
+      const listEl = document.getElementById('attempted-shifts-list');
+      if (!listEl) return;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-8 text-center space-y-1.5">
+            <p class="text-sm text-[#F3F4F4]">No attempted shifts match the current filter.</p>
+            <p class="text-xs text-[#8A8F8E]">Draw a shift in Shift Selector or log one above to track your scores.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map(({ shift, rec }) => {
+          const hasScore = rec?.score !== null && rec?.score !== undefined && rec?.score !== '';
+          const scoreNum = hasScore ? Number(rec.score) : null;
+          const hitGoal = scoreNum !== null && scoreNum >= effectiveTarget;
+          return `
+            <article class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-sm text-[#F3F4F4]">${escapeHtml(shift.dateLabel)}</span>
+                  <span class="text-xs px-2 py-0.5 rounded border ${getDiffBadgeClasses(shift.difficulty)}">${escapeHtml(shift.difficulty)}</span>
+                  <span class="text-xs text-[#8A8F8E]">99%ile: ${shift.cutoff99}</span>
+                </div>
+                ${
+                  rec?.userNote
+                    ? `<p class="text-xs text-[#8A8F8E]">Note: ${escapeHtml(rec.userNote)}</p>`
+                    : '<p class="text-xs text-[#8A8F8E]">No attempt notes recorded.</p>'
+                }
+              </div>
+
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="text-right">
+                  <div class="text-base font-bold ${hasScore ? (hitGoal ? 'text-[#8ab4f8]' : 'text-[#F3F4F4]') : 'text-[#8A8F8E]'}">
+                    ${hasScore ? `${scoreNum} / 300` : 'Unscored'}
+                  </div>
+                  <div class="text-[11px] text-[#8A8F8E]">
+                    ${hasScore ? (hitGoal ? `≥ ${effectiveTarget} Target Hit` : `${effectiveTarget - scoreNum} below target`) : 'Log score'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="openMarkDoneModal('${shift.id}')"
+                  class="px-3 py-2 rounded-xl bg-[#141515] hover:bg-[#222424] text-[#F3F4F4] border border-[#2A2C2C] text-xs cursor-pointer"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  onclick="undoShiftDone('${shift.id}')"
+                  class="px-3 py-2 rounded-xl bg-[#141515] hover:bg-[#222424] text-[#8A8F8E] hover:text-rose-300 border border-[#2A2C2C] text-xs cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // 5. SYLLABUS CHECKLIST LOGIC
+    // =========================================================================
+    function getChapterStatus(id) {
+      const val = state.checklist[id];
+      if (val === 'done' || val === 'doing' || val === 'skipped') return val;
+      return 'none';
+    }
+
+    function cycleChapterStatus(id) {
+      if (!CHECKLIST_DATA.some((c) => c.id === id)) return;
+      const current = getChapterStatus(id);
+      const next = current === 'none' ? 'doing' : current === 'doing' ? 'done' : 'none';
+      if (next === 'none') {
+        delete state.checklist[id];
+      } else {
+        state.checklist[id] = next;
+      }
+      saveJsonStorage(STORAGE_KEYS.checklist, state.checklist);
+      renderChecklistView();
+    }
+
+    function toggleSkipChapter(id) {
+      if (!CHECKLIST_DATA.some((c) => c.id === id)) return;
+      const current = getChapterStatus(id);
+      if (current === 'skipped') {
+        delete state.checklist[id];
+      } else {
+        state.checklist[id] = 'skipped';
+      }
+      saveJsonStorage(STORAGE_KEYS.checklist, state.checklist);
+      renderChecklistView();
+    }
+
+    function setChecklistSubjectFilter(subj) {
+      if (!['All', 'Chemistry', 'Physics', 'Maths'].includes(subj)) return;
+      state.checklistSubject = subj;
+      document.querySelectorAll('.cl-sub-btn').forEach((btn) => {
+        const active = btn.dataset.clsub === subj;
+        btn.className = `cl-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+          active ? 'bg-[#2b59c3] text-[#F3F4F4]' : 'text-[#8A8F8E] hover:text-[#F3F4F4]'
+        }`;
+      });
+      renderChecklistView();
+    }
+
+    function toggleHideSkippedChecklist(checked) {
+      state.checklistHideSkipped = Boolean(checked);
+      renderChecklistView();
+    }
+
+    function toggleOnlyDoingChecklist(checked) {
+      state.checklistOnlyDoing = Boolean(checked);
+      renderChecklistView();
+    }
+
+    function confirmResetChecklist() {
+      document.getElementById('checklist-reset-confirm-banner')?.classList.remove('hidden');
+    }
+
+    function cancelResetChecklist() {
+      document.getElementById('checklist-reset-confirm-banner')?.classList.add('hidden');
+    }
+
+    function executeResetChecklist() {
+      state.checklist = {};
+      saveJsonStorage(STORAGE_KEYS.checklist, state.checklist);
+      cancelResetChecklist();
+      renderChecklistView();
+      showToast('Reset syllabus checklist progress.', 'info');
+    }
+
+    function computeSubjectMarksPool() {
+      const subjects = ['Chemistry', 'Physics', 'Maths'];
+      let totalActiveMarks = 0;
+      let totalDoneMarks = 0;
+      let totalDoingMarks = 0;
+      let doneCount = 0;
+      let doingCount = 0;
+      let activeChapterCount = 0;
+
+      subjects.forEach((subj) => {
+        const items = CHECKLIST_DATA.filter((c) => c.subject === subj);
+        const rawSubjTotal = items.reduce((acc, c) => acc + c.weightage, 0) || 1;
+        items.forEach((c) => {
+          const status = getChapterStatus(c.id);
+          if (status === 'skipped') return;
+          activeChapterCount += 1;
+          const marksVal = (c.weightage / rawSubjTotal) * 100;
+          totalActiveMarks += marksVal;
+          if (status === 'done') {
+            totalDoneMarks += marksVal;
+            doneCount += 1;
+          } else if (status === 'doing') {
+            totalDoingMarks += marksVal;
+            doingCount += 1;
+          }
+        });
+      });
+
+      return {
+        doneMarks: Math.round(totalDoneMarks),
+        doingMarks: Math.round(totalDoingMarks),
+        activeMarks: Math.round(totalActiveMarks),
+        doneCount,
+        doingCount,
+        activeChapterCount,
+      };
+    }
+
+    function renderChecklistView() {
+      const summaryCard = document.getElementById('checklist-summary-card');
+      const groupsContainer = document.getElementById('checklist-groups-container');
+      const doneBadge = document.getElementById('checklist-done-badge');
+
+      const stats = computeSubjectMarksPool();
+      const effectiveTarget = getEffectiveTarget();
+      const combinedMarks = stats.doneMarks + stats.doingMarks;
+      const gapToTarget = Math.max(0, effectiveTarget - combinedMarks);
+
+      if (doneBadge) {
+        doneBadge.textContent = stats.doingCount > 0 ? `${stats.doneCount}+${stats.doingCount}/${CHECKLIST_DATA.length}` : `${stats.doneCount}/${CHECKLIST_DATA.length}`;
+      }
+
+      if (summaryCard) {
+        const progressPct = Math.min(100, Math.round((combinedMarks / Math.max(1, effectiveTarget)) * 100));
+        summaryCard.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl p-3.5">
+              <div class="text-xs text-[#8A8F8E]">Marks Covered (Done + Doing)</div>
+              <div class="text-2xl font-bold text-[#F3F4F4] mt-1">
+                <span class="text-[#8ab4f8]">${stats.doneMarks}</span><span class="text-amber-300">+${stats.doingMarks}</span>
+                <span class="text-sm font-normal text-[#8A8F8E]">/ ${effectiveTarget} target</span>
+              </div>
+              <div class="text-[11px] text-[#8A8F8E] mt-1">
+                ${gapToTarget === 0 ? 'Target mark pool covered' : `${gapToTarget} marks remaining to target`}
+              </div>
+            </div>
+
+            <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl p-3.5">
+              <div class="text-xs text-[#8A8F8E]">Active Weightage Pool</div>
+              <div class="text-2xl font-bold text-[#F3F4F4] mt-1">
+                ${stats.activeMarks} <span class="text-sm font-normal text-[#8A8F8E]">/ 300</span>
+              </div>
+              <div class="text-[11px] text-[#8A8F8E] mt-1">
+                ${stats.activeChapterCount} active chapters (excludes "Don't Do")
+              </div>
+            </div>
+
+            <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl p-3.5 flex flex-col justify-between">
+              <div class="text-xs text-[#8A8F8E]">Target &amp; Buffer</div>
+              <div class="flex items-center gap-2 mt-1.5">
+                <select
+                  aria-label="Checklist Target Marks"
+                  onchange="setChecklistTargetMarks(this.value)"
+                  class="bg-[#191A1A] border border-[#2A2C2C] text-[#F3F4F4] text-xs rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#2b59c3] cursor-pointer"
+                >
+                  ${[120, 140, 150, 160, 170, 180, 190, 200, 210, 220, 240, 250]
+                    .map((t) => `<option value="${t}" ${Number(state.targetMarks) === t ? 'selected' : ''}>Target ${t}</option>`)
+                    .join('')}
+                </select>
+                <select
+                  aria-label="Checklist Buffer Marks"
+                  onchange="setChecklistBufferMarks(this.value)"
+                  class="bg-[#191A1A] border border-[#2A2C2C] text-[#F3F4F4] text-xs rounded-lg px-2 py-1.5 focus:outline-none focus:border-[#2b59c3] cursor-pointer"
+                >
+                  ${[0, 5, 10, 15, 20, 25, 30, 40, 50]
+                    .map((b) => `<option value="${b}" ${Number(state.bufferMarks) === b ? 'selected' : ''}>+${b} buf</option>`)
+                    .join('')}
+                </select>
+              </div>
+              <div class="text-[11px] text-[#8A8F8E] mt-1">1 click = Doing · 2 clicks = Done</div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs text-[#8A8F8E]">
+              <span>Progress toward ${effectiveTarget}-mark target</span>
+              <span class="text-[#F3F4F4]">${progressPct}%</span>
+            </div>
+            <div class="h-2 w-full rounded-full bg-[#141515] border border-[#2A2C2C] overflow-hidden">
+              <div class="h-full bg-[#2b59c3] transition-all duration-200" style="width: ${progressPct}%"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (!groupsContainer) return;
+
+      const isAllSubjects = state.checklistSubject === 'All';
+      const subjectChapters = CHECKLIST_DATA.filter((c) => {
+        if (!isAllSubjects && c.subject !== state.checklistSubject) return false;
+        const status = getChapterStatus(c.id);
+        if (state.checklistOnlyDoing && status !== 'doing') return false;
+        if (state.checklistHideSkipped && status === 'skipped') return false;
+        return true;
+      });
+
+      const subjTotalWeightMap = {
+        Chemistry: CHECKLIST_DATA.filter((c) => c.subject === 'Chemistry').reduce((a, b) => a + b.weightage, 0) || 1,
+        Physics: CHECKLIST_DATA.filter((c) => c.subject === 'Physics').reduce((a, b) => a + b.weightage, 0) || 1,
+        Maths: CHECKLIST_DATA.filter((c) => c.subject === 'Maths').reduce((a, b) => a + b.weightage, 0) || 1,
+      };
+
+      const branches = [];
+      const branchMap = new Map();
+      subjectChapters.forEach((item) => {
+        let groupTitle = item.branch;
+        if (isAllSubjects) {
+          if (item.subject === 'Chemistry') {
+            if (item.branch.startsWith('Physical Chemistry')) groupTitle = 'Physical Chemistry';
+            else if (item.branch.startsWith('Inorganic Chemistry')) groupTitle = 'Inorganic Chemistry';
+            else if (item.branch.startsWith('Organic Chemistry')) groupTitle = 'Organic Chemistry';
+            else groupTitle = 'Chemistry';
+          } else if (item.subject === 'Physics') {
+            groupTitle = 'Physics';
+          } else if (item.subject === 'Maths') {
+            groupTitle = 'Maths';
+          }
+        }
+        if (!branchMap.has(groupTitle)) {
+          branchMap.set(groupTitle, []);
+          branches.push(groupTitle);
+        }
+        branchMap.get(groupTitle).push(item);
+      });
+
+      if (branches.length === 0) {
+        groupsContainer.innerHTML = `
+          <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-8 text-center space-y-1.5">
+            <p class="text-sm text-[#F3F4F4]">No chapters match the current filter.</p>
+            <p class="text-xs text-[#8A8F8E]">Adjust your subject tab or toggle off "Show Doing only" / "Hide Don't Do chapters".</p>
+          </div>
+        `;
+        return;
+      }
+
+      groupsContainer.innerHTML = branches
+        .map((branchName) => {
+          const items = branchMap.get(branchName) || [];
+          const branchMarks = items.reduce((acc, c) => {
+            if (getChapterStatus(c.id) === 'skipped') return acc;
+            return acc + (c.weightage / subjTotalWeightMap[c.subject]) * 100;
+          }, 0);
+
+          const rowsHtml = items
+            .map((ch) => {
+              const status = getChapterStatus(ch.id);
+              const estMarks = ((ch.weightage / subjTotalWeightMap[ch.subject]) * 100).toFixed(1);
+
+              let rowClasses = 'bg-[#141515] hover:bg-[#1c1e1e] border-[#2A2C2C]';
+              let titleClasses = 'text-[#F3F4F4]';
+              let statusBadge =
+                '<span class="text-[11px] px-2 py-0.5 rounded bg-[#191A1A] border border-[#2A2C2C] text-[#8A8F8E]">Not Started</span>';
+              let skipBtnClasses =
+                'bg-[#191A1A] hover:bg-[#222424] text-[#8A8F8E] hover:text-red-300 border-[#2A2C2C]';
+              let skipBtnLabel = "Don't Do";
+
+              if (status === 'doing') {
+                rowClasses = 'bg-amber-500/10 hover:bg-amber-500/15 border-amber-500/40';
+                titleClasses = 'text-amber-200';
+                statusBadge =
+                  '<span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300">Doing</span>';
+              } else if (status === 'done') {
+                rowClasses = 'bg-[#2b59c3]/15 hover:bg-[#2b59c3]/20 border-[#2b59c3]/50';
+                titleClasses = 'text-[#8ab4f8]';
+                statusBadge =
+                  '<span class="text-[11px] px-2 py-0.5 rounded bg-[#2b59c3] text-[#F3F4F4]">✓ Done</span>';
+              } else if (status === 'skipped') {
+                rowClasses = 'bg-red-950/25 hover:bg-red-950/35 border-red-500/40';
+                titleClasses = 'text-red-400 line-through';
+                statusBadge =
+                  '<span class="text-[11px] px-2 py-0.5 rounded bg-red-500/15 border border-red-500/40 text-red-400">Don\'t Do</span>';
+                skipBtnClasses =
+                  'bg-red-500/20 hover:bg-red-500/30 text-red-300 border-red-500/50';
+                skipBtnLabel = 'Restore';
+              }
+
+              return `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl border transition ${rowClasses}">
+                  <button
+                    type="button"
+                    onclick="cycleChapterStatus('${ch.id}')"
+                    class="flex-1 text-left flex flex-wrap items-center gap-2.5 cursor-pointer"
+                  >
+                    ${statusBadge}
+                    <span class="text-xs sm:text-sm font-medium ${titleClasses}">${escapeHtml(ch.name)}</span>
+                  </button>
+
+                  <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                    <div class="text-right text-[11px] text-[#8A8F8E]">
+                      <span class="text-[#F3F4F4] font-semibold">~${estMarks}m</span> · ${ch.weightage.toFixed(2)}% · ${escapeHtml(ch.shiftFreq)}
+                    </div>
+                    <button
+                      type="button"
+                      onclick="toggleSkipChapter('${ch.id}')"
+                      class="px-2.5 py-1 rounded-lg border text-[11px] font-medium transition cursor-pointer ${skipBtnClasses}"
+                    >
+                      ${skipBtnLabel}
+                    </button>
+                  </div>
+                </div>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="bg-[#191A1A] border border-[#2A2C2C] rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#2A2C2C]">
+                <h3 class="text-xs sm:text-sm font-bold text-[#F3F4F4]">${escapeHtml(branchName)}</h3>
+                <span class="text-xs text-[#8A8F8E]">${items.length} chapters · ~${Math.round(branchMarks)} marks pool</span>
+              </div>
+              <div class="space-y-2">${rowsHtml}</div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // 6. SUBJECT PRACTICE (2022–2026 CHRONOLOGICAL)
+    // =========================================================================
+    function getPracticeKey(shiftId, subject) {
+      return `${shiftId}::${subject}`;
+    }
+
+    function isPracticeDone(shiftId, subject) {
+      return Boolean(state.practiceDone[getPracticeKey(shiftId, subject)]);
+    }
+
+    function getSubjectShiftStats(shift, subject) {
+      if (subject === 'Chemistry') {
+        return { c99: shift.chem99, cPct: shift.chem90, cAvg: shift.chemAvg, diff: shift.chemDiff || 'Moderate' };
+      }
+      if (subject === 'Maths') {
+        return { c99: shift.math99, cPct: shift.math90, cAvg: shift.mathAvg, diff: shift.mathDiff || 'Moderate' };
+      }
+      return { c99: shift.phy99, cPct: shift.phy90, cAvg: shift.phyAvg, diff: shift.phyDiff || 'Moderate' };
+    }
+
+    function getFilteredPracticeShifts() {
+      return PRACTICE_SHIFTS_2022_2026.filter((s) => {
+        if (state.practiceYearFilter !== 'All' && String(s.year) !== String(state.practiceYearFilter)) {
+          return false;
+        }
+        if (state.practiceDiffFilter !== 'All') {
+          const st = getSubjectShiftStats(s, state.practiceSubject);
+          if (st.diff !== state.practiceDiffFilter) {
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function setPracticeSubject(subj) {
+      if (!['Physics', 'Chemistry', 'Maths'].includes(subj)) return;
+      state.practiceSubject = subj;
+      document.querySelectorAll('.prac-sub-btn').forEach((btn) => {
+        const active = btn.dataset.pracsub === subj;
+        btn.className = `prac-sub-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+          active ? 'bg-[#2b59c3] text-[#F3F4F4]' : 'text-[#8A8F8E] hover:text-[#F3F4F4]'
+        }`;
+      });
+      const pool = getFilteredPracticeShifts();
+      if (pool.length > 0 && !pool.some((s) => s.id === state.currentPracticeShiftId)) {
+        state.currentPracticeShiftId = pool[0].id;
+      }
+      renderPracticeView();
+    }
+
+    function setPracticeDiffFilter(diff) {
+      if (!['All', 'Easy', 'Moderate', 'Tough'].includes(diff)) return;
+      state.practiceDiffFilter = diff;
+      document.querySelectorAll('.prac-diff-btn').forEach((btn) => {
+        const active = btn.dataset.pracdiff === diff;
+        btn.className = `prac-diff-btn px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+          active ? 'bg-[#2b59c3] text-[#F3F4F4]' : 'text-[#8A8F8E] hover:text-[#F3F4F4]'
+        }`;
+      });
+      const pool = getFilteredPracticeShifts();
+      if (pool.length > 0 && !pool.some((s) => s.id === state.currentPracticeShiftId)) {
+        state.currentPracticeShiftId = pool[0].id;
+      }
+      renderPracticeView();
+    }
+
+    function setPracticeYearFilter(yr) {
+      state.practiceYearFilter = yr || 'All';
+      const pool = getFilteredPracticeShifts();
+      if (pool.length > 0 && !pool.some((s) => s.id === state.currentPracticeShiftId)) {
+        state.currentPracticeShiftId = pool[0].id;
+      }
+      renderPracticeView();
+    }
+
+    function selectPracticeShift(shiftId) {
+      if (!getPracticeShiftById(shiftId)) return;
+      state.currentPracticeShiftId = shiftId;
+      renderPracticeView();
+      document.getElementById('practice-active-card')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function drawNextPracticeShift() {
+      if (state.isPracticeShuffling) return;
+      const pool = getFilteredPracticeShifts();
+      if (pool.length === 0) {
+        showToast('No practice shifts match the selected filters.', 'warn');
+        return;
+      }
+
+      const undonePool = pool.filter((s) => !isPracticeDone(s.id, state.practiceSubject));
+      const candidatePool = undonePool.length > 0 ? undonePool : pool;
+
+      state.isPracticeShuffling = true;
+      const activeCard = document.getElementById('practice-active-card');
+      if (activeCard) activeCard.classList.add('opacity-75');
+
+      let ticks = 0;
+      const interval = setInterval(() => {
+        const tempPool =
+          candidatePool.length > 1
+            ? candidatePool.filter((s) => s.id !== state.currentPracticeShiftId)
+            : candidatePool;
+        const tempShift = tempPool[Math.floor(Math.random() * tempPool.length)] || candidatePool[0];
+        state.currentPracticeShiftId = tempShift.id;
+        renderPracticeView();
+
+        ticks += 1;
+        if (ticks >= 7) {
+          clearInterval(interval);
+          const finalPool =
+            candidatePool.length > 1
+              ? candidatePool.filter((s) => s.id !== state.currentPracticeShiftId)
+              : candidatePool;
+          const pickedShift = finalPool[Math.floor(Math.random() * finalPool.length)] || candidatePool[0];
+          state.currentPracticeShiftId = pickedShift.id;
+          state.isPracticeShuffling = false;
+          if (activeCard) activeCard.classList.remove('opacity-75');
+          renderPracticeView();
+        }
+      }, 65);
+    }
+
+    function toggleCurrentPracticeDone() {
+      const shift = getPracticeShiftById(state.currentPracticeShiftId) || PRACTICE_SHIFTS_2022_2026[0];
+      if (!shift) return;
+      togglePracticeDoneById(shift.id, state.practiceSubject);
+    }
+
+    function togglePracticeDoneById(shiftId, subject) {
+      const key = getPracticeKey(shiftId, subject);
+      if (state.practiceDone[key]) {
+        delete state.practiceDone[key];
+        showToast('Unmarked practice shift.', 'info');
+      } else {
+        state.practiceDone[key] = {
+          completedAt: new Date().toISOString(),
+          subject,
+          shiftId
+        };
+        showToast('Marked practice shift as done.', 'info');
+      }
+      saveJsonStorage(STORAGE_KEYS.practiceDone, state.practiceDone);
+      updateHeaderStats();
+      renderPracticeView();
+    }
+
+    function togglePastPracticePanel(forceState) {
+      state.showPastPractice = typeof forceState === 'boolean' ? forceState : !state.showPastPractice;
+      document.getElementById('practice-past-panel')?.classList.toggle('hidden', !state.showPastPractice);
+      renderPracticeView();
+    }
+
+    function renderPracticeView() {
+      const pool = getFilteredPracticeShifts();
+      const active =
+        pool.find((s) => s.id === state.currentPracticeShiftId) ||
+        pool[0] ||
+        getPracticeShiftById(state.currentPracticeShiftId) ||
+        PRACTICE_SHIFTS_2022_2026[0];
+
+      if (active) {
+        state.currentPracticeShiftId = active.id;
+      }
+
+      const doneEntries = Object.entries(state.practiceDone)
+        .filter(([, rec]) => Boolean(rec && rec.shiftId && rec.subject))
+        .map(([key, rec]) => ({
+          key,
+          shift: getPracticeShiftById(rec.shiftId),
+          subject: rec.subject,
+          completedAt: rec.completedAt
+        }))
+        .filter((x) => Boolean(x.shift));
+
+      const pastCountEl = document.getElementById('practice-past-count');
+      if (pastCountEl) pastCountEl.textContent = String(doneEntries.length);
+
+      const subjDoneCount = doneEntries.filter((x) => x.subject === state.practiceSubject).length;
+      const progEl = document.getElementById('practice-subject-progress');
+      if (progEl) {
+        progEl.textContent = `${subjDoneCount} / ${PRACTICE_SHIFTS_2022_2026.length} ${state.practiceSubject} done`;
+      }
+
+      if (active) {
+        const done = isPracticeDone(active.id, state.practiceSubject);
+        const stats = getSubjectShiftStats(active, state.practiceSubject);
+        const generalCutoffPct = getGeneralCutoffPercentile(active.year);
+
+        const yrBadge = document.getElementById('practice-shift-year-badge');
+        const subBadge = document.getElementById('practice-shift-subject-badge');
+        const diffBadge = document.getElementById('practice-shift-diff-badge');
+        const doneBadge = document.getElementById('practice-shift-done-badge');
+        const titleEl = document.getElementById('practice-shift-title');
+        const markBtn = document.getElementById('practice-mark-done-btn');
+
+        if (yrBadge) yrBadge.textContent = String(active.year);
+        if (subBadge) subBadge.textContent = state.practiceSubject;
+        if (diffBadge) {
+          diffBadge.textContent = stats.diff;
+          diffBadge.className = `text-xs px-2.5 py-0.5 rounded-md border ${getDiffBadgeClasses(stats.diff)}`;
+        }
+        if (doneBadge) doneBadge.classList.toggle('hidden', !done);
+        if (titleEl) titleEl.textContent = active.dateLabel;
+        if (markBtn) {
+          markBtn.textContent = done ? 'Marked as Done ✓' : 'Mark as Done';
+          markBtn.className = done
+            ? 'px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-[#F3F4F4] font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0'
+            : 'px-4 py-2.5 rounded-xl bg-[#2b59c3] hover:bg-[#3468df] text-[#F3F4F4] font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0';
+        }
+
+        const s99 = document.getElementById('practice-stat-99');
+        const sPct = document.getElementById('practice-stat-cutoff-pct');
+        const sMarks = document.getElementById('practice-stat-cutoff-marks');
+
+        if (s99) s99.textContent = String(stats.c99);
+        if (sPct) sPct.textContent = formatCutoffPercentile(generalCutoffPct);
+        if (sMarks) sMarks.textContent = `Cutoff marks: ${stats.cPct}`;
+      }
+
+      const pastPanel = document.getElementById('practice-past-panel');
+      const pastList = document.getElementById('practice-past-list');
+      if (pastPanel) pastPanel.classList.toggle('hidden', !state.showPastPractice);
+      if (pastList) {
+        if (doneEntries.length === 0) {
+          pastList.innerHTML = `
+            <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl p-4 text-xs text-[#8A8F8E]">
+              No practiced shifts marked done yet.
+            </div>
+          `;
+        } else {
+          pastList.innerHTML = doneEntries
+            .map(({ shift, subject }) => `
+              <div class="bg-[#141515] border border-[#2A2C2C] rounded-xl p-3 flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded bg-[#2b59c3]/20 border border-[#2b59c3]/40 text-[#8ab4f8]">${escapeHtml(subject)}</span>
+                  <span class="text-xs sm:text-sm font-bold text-[#F3F4F4]">${escapeHtml(shift.dateLabel)}</span>
+                  <span class="text-xs text-[#8A8F8E]">(${shift.year})</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="togglePracticeDoneById('${shift.id}', '${subject}')"
+                  class="px-2.5 py-1 rounded-lg bg-[#191A1A] hover:bg-[#222424] text-[#8A8F8E] hover:text-rose-300 border border-[#2A2C2C] text-xs cursor-pointer"
+                >
+                  Unmark
+                </button>
+              </div>
+            `)
+            .join('');
+        }
+      }
+
+      const poolCountEl = document.getElementById('practice-pool-count');
+      if (poolCountEl) {
+        poolCountEl.textContent = `${pool.length} shifts`;
+      }
+
+      const listEl = document.getElementById('practice-ordered-list');
+      if (listEl) {
+        if (pool.length === 0) {
+          listEl.innerHTML = `
+            <div class="col-span-full bg-[#141515] border border-[#2A2C2C] rounded-xl p-5 text-center text-xs text-[#8A8F8E]">
+              No practice shifts match this year or difficulty filter.
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = pool
+            .map((s) => {
+              const isSelected = active && s.id === active.id;
+              const isDone = isPracticeDone(s.id, state.practiceSubject);
+              const st = getSubjectShiftStats(s, state.practiceSubject);
+              return `
+                <button
+                  type="button"
+                  onclick="selectPracticeShift('${s.id}')"
+                  class="text-left p-3 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-1.5 ${
+                    isSelected
+                      ? 'bg-[#2b59c3]/20 border-[#2b59c3] ring-1 ring-[#8ab4f8]/40'
+                      : 'bg-[#141515] hover:bg-[#1c1e1e] border-[#2A2C2C]'
+                  }"
+                >
+                  <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-[#8A8F8E]">${s.year} · ${escapeHtml(s.session)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded border ${getDiffBadgeClasses(st.diff)}">${escapeHtml(st.diff)}</span>
+                  </div>
+                  <div class="text-xs sm:text-sm font-bold text-[#F3F4F4]">${escapeHtml(s.dateLabel)}</div>
+                  <div class="flex items-center justify-between text-[11px] text-[#8A8F8E]">
+                    <span>99%ile: <strong class="text-[#F3F4F4]">${st.c99}</strong></span>
+                    <span class="${isDone ? 'text-[#8ab4f8] font-semibold' : 'text-[#8A8F8E]'}">${isDone ? '✓ Done' : 'Pending'}</span>
+                  </div>
+                </button>
+              `;
+            })
+            .join('');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. INITIALIZATION
+    // =========================================================================
+    function initApp() {
+      state.attempted = loadJsonStorage(STORAGE_KEYS.attempted, {});
+      state.checklist = loadJsonStorage(STORAGE_KEYS.checklist, {});
+      state.practiceDone = loadJsonStorage(STORAGE_KEYS.practiceDone, {});
+
+      const savedTarget = Number(loadJsonStorage(STORAGE_KEYS.target, DEFAULT_TARGET));
+      if (!Number.isNaN(savedTarget) && savedTarget >= 120 && savedTarget <= 250) {
+        state.targetMarks = savedTarget;
+      }
+
+      const savedBuffer = Number(loadJsonStorage(STORAGE_KEYS.buffer, DEFAULT_BUFFER));
+      if (!Number.isNaN(savedBuffer) && savedBuffer >= 0 && savedBuffer <= 50) {
+        state.bufferMarks = savedBuffer;
+      }
+
+      populateTargetAndBufferSelects();
+      populateManualSelect();
+      updateHeaderStats();
+      updatePoolCounter();
+      renderActiveShiftCard(false);
+      renderFilteredGrid();
+      renderChecklistView();
+      renderPracticeView();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeMarkDoneModal();
+      }
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
